@@ -13,6 +13,15 @@
   }
   function P(t, cls) { return t == null ? null : h("p", { "class": cls }, t); }
   function B(t, fn, cls) { return h("button", { type: "button", "class": cls || "go", on: fn }, t); }
+  /* the buttons for a page: they stay at the bottom edge, so there is always something in view to press */
+  function act() { return h("div", { "class": "act" }, [].slice.call(arguments).concat(h("button", { type: "button", "class": "more", on: function () { var a = page.querySelector(".act"); scroller().scrollBy({ top: Math.max(120, a.getBoundingClientRect().top - (scroller() === window ? document.getElementById("scene").offsetHeight : 0) - 60) }); } }, "More below \u2193"))); }
+  function scroller() { var p = document.getElementById("panel"); return getComputedStyle(p).overflowY === "auto" ? p : window; }
+  /* say so when there are words hidden under the buttons */
+  function cue() {
+    var a = page.querySelector(".act"), p = scroller(), d = document.documentElement; if (!a) return;
+    var left = p === window ? d.scrollHeight - innerHeight - window.scrollY : p.scrollHeight - p.clientHeight - p.scrollTop;
+    a.classList.toggle("hidden-below", left > 24);
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); canSave = true; } catch (e) { canSave = false; } }
   function load() {
     try { var o = JSON.parse(localStorage.getItem(KEY)); return o && o.v === 1 && o.guests && o.night > 0 ? o : null; } catch (e) { return null; }
@@ -20,7 +29,12 @@
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function names(ids) { var a = ids.map(function (i) { return IG.byId[i].name; }); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 
-  function near(q) { var n = page.querySelector(q); if (n) n.scrollIntoView({ block: "nearest" }); }
+  /* bring something up from behind the buttons */
+  function near(q) {
+    var n = page.querySelector(q), a = page.querySelector(".act"); if (!n || !a) return;
+    var d = n.getBoundingClientRect().bottom + 14 - a.getBoundingClientRect().top; if (d > 0) scroller().scrollBy(0, d);
+    cue();
+  }
 
   /* ---------- drawing */
   function paintScene() {
@@ -47,6 +61,7 @@
     page.textContent = ""; [].concat(kids).forEach(function (k) { if (k) page.appendChild(k); });
     var fresh = lastPhase !== s.phase + (s.shown || "") + (s.fstep || "") + s.night; lastPhase = s.phase + (s.shown || "") + (s.fstep || "") + s.night;
     page.classList.remove("in"); if (fresh || focus) { void page.offsetWidth; page.classList.add("in"); document.getElementById("panel").scrollTop = 0; if (s.phase !== "title") window.scrollTo(0, 0); page.focus({ preventScroll: true }); }
+    cue();
   }
   function render() {
     skyLine(); paintScene();
@@ -61,14 +76,16 @@
     show([h("h1", {}, "The Invitation Game"),
       P("You can't make a guest come. You can sweep, and light a lamp, and put something on the stove, and say that the door's open."),
       P("Then it's up to them."),
-      old ? B("Go back to your house", function () { s = old; render(); }) : B("Open the house", evening),
-      old ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft") : null,
-      P("The hour, the Moon and the weather are the real ones over Pretoria East. There's no score and no hurry, and your place is always kept.", "small")]);
+      P("The hour, the Moon and the weather are the real ones over Pretoria East. There's no score and no hurry, and your place is always kept.", "small"),
+      act(old ? B("Go back to your house", function () { s = old; render(); }) : B("Open the house", evening),
+      old ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft") : null)]);
   }
   function fresh() { s = E.newGame(Date.now() ^ (Math.random() * 1e9)); s.night = 0; evening(); }
   function evening() {
     page.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+    var slow = setTimeout(function () { var a = page.querySelector(".act"); if (a) a.appendChild(P("Looking up at the sky\u2026", "small")); }, 350);
     IG.sky.read().then(function (sk) {
+      clearTimeout(slow);
       s.sky = sk; s.shown = false; s.lastTask = null; s.open = null; s.draft = null; E.beginNight(s, sk); save(); render();
     });
   }
@@ -97,7 +114,9 @@
       if (known.length) ul.appendChild(h("li", { "class": "known" }, "Out tonight, among people you know: " + names(known) + "."));
       if (ul.children.length) kids.push(h("h2", {}, "Who's about"), ul);
     }
-    kids.push(h("h2", {}, left ? (left === 1 ? "One hour left" : cap(["", "", "two", "three", "four"][left]) + " hours to get ready") : "The evening's ready"));
+    if (s.night === 1 && !s.done.length) kids.push(P("Each job takes an hour. Different guests like different houses, so there's no right way to do it. Sitting by the window tells you more about who's out there.", "small"));
+    var acts = [];
+    acts.push(h("h2", {}, left ? (left === 1 ? "One hour left" : cap(["", "", "two", "three", "four"][left]) + " hours to get ready") : "The evening's ready"));
     if (s.log.length) kids.push(h("div", { "class": "log" }, s.log.map(function (l) {
       var x = l.notice && IG.byId[l.notice];
       return h("div", {}, [P(l.did), x ? P(E.guest(s, x.id).visits ? "That's " + x.name + " out there, some way off, not in any hurry." : x.taste, "noticed") : null]);
@@ -106,16 +125,16 @@
       var row = h("div", { "class": "tasks" });
       IG.TASKS.forEach(function (t) {
         var free = t.options.some(function (o) { return E.canDo(s, o.tag); });
-        row.appendChild(h("button", { type: "button", "class": "task" + (s.open === t.id ? " open" : ""), "aria-expanded": s.open === t.id ? "true" : "false", disabled: !free, on: function () { s.open = s.open === t.id ? null : t.id; render(); var o = page.querySelector(".options button:not([disabled])"); if (o) { o.focus({ preventScroll: true }); near(".options"); } } }, t.label));
+        row.appendChild(h("button", { type: "button", "class": "task" + (s.open === t.id ? " open" : ""), "aria-expanded": s.open === t.id ? "true" : "false", disabled: !free, on: function () { s.open = s.open === t.id ? null : t.id; render(); var o = page.querySelector(".options button:not([disabled])"); if (o) { o.focus({ preventScroll: true }); } } }, t.label));
       });
-      kids.push(row);
+      acts.push(row);
       var t = IG.TASKS.filter(function (x) { return x.id === s.open; })[0];
-      if (t) kids.push(h("div", { "class": "options" }, t.options.map(function (o) {
+      if (t) acts.push(h("div", { "class": "options" }, t.options.map(function (o) {
         return h("button", { type: "button", "class": "option", disabled: !E.canDo(s, o.tag), on: function () { E.doTask(s, o.tag); s.lastTask = [t.id, o.tag]; s.open = null; s.lastPart = s.sky.part; IG.sound.task(o.tag); save(); render(); page.focus({ preventScroll: true }); near(".log > div:last-child"); } }, [h("b", {}, o.label), h("span", {}, s.done.indexOf(o.tag) >= 0 ? "done" : o.hint)]);
       })));
     }
-    kids.push(B(left ? "Leave it there and sit down at the table" : "Sit down at the table", to(function () { s.lastPart = s.sky.part; if (s.finale) { s.phase = "finale"; s.fstep = 0; } else { s.phase = "letter"; s.draft = { to: "any", about: E.truths(s)[0], close: "open" }; } }), left ? "soft" : "go"));
-    if (s.night === 1 && !s.done.length) kids.push(P("Each job takes an hour. Different guests like different houses, so there's no right way to do it. Sitting by the window tells you more about who's out there.", "small"));
+    acts.push(B(left ? "Leave it there and sit down" : "Sit down at the table", to(function () { s.lastPart = s.sky.part; if (s.finale) { s.phase = "finale"; s.fstep = 0; } else { s.phase = "letter"; s.draft = { to: "any", about: E.truths(s)[0], close: "open" }; } }), left ? "soft" : "go"));
+    kids.push(act.apply(null, acts));
     show(kids);
   }
 
@@ -135,7 +154,7 @@
       h("h2", {}, "What to tell them"), chips(truths.map(function (t) { return [t, { floor: "The swept floor", step: "The clean step", onelamp: "The one lamp", lamps: "The lamps", soup: "The soup", bread: "The bread", sweet: "Something sweet", oldsong: "The old song", silly: "The silly song", hum: "The humming", still: "The quiet", dust: "The unswept floor", dark: "The dark", idle: "What's not done", honest: "That you're alone" }[t]]; }), "about"),
       h("h2", {}, "How to end it"), chips(IG.CLOSE.map(function (c) { return [c.id, c.text]; }), "close"),
       P(cap(IG.CLOSE.filter(function (c) { return c.id === d.close; })[0].hint) + ". The house is " + IG.NOISE[s.noise] + ".", "small"),
-      h("div", { "class": "two" }, [B("Send it", function () { send(d); }), B("Don't write tonight", function () { send(null); }, "soft")])
+      act(B("Send it", function () { send(d); }), B("Don't write tonight", function () { send(null); }, "soft"))
     ]);
   }
   function send(d) {
@@ -147,11 +166,11 @@
     var r = s.result, x = r.id && IG.byId[r.id], none = r.type === "near" || r.type === "loud" || r.type === "empty", kids;
     if (!s.shown) {
       show([P(s.waitLine[0], "opener"), P(s.waitLine[1]),
-        B("Wait and see", function () { s.shown = true; if (!none) IG.sound.arrive(x.kind); save(); render(); })]);
+        act(B("Wait and see", function () { s.shown = true; if (!none) IG.sound.arrive(x.kind); save(); render(); }))]);
       return;
     }
     if (none) {
-      show(r.text.map(function (t) { return P(t); }).concat([B("Go to bed", to(function () { E.morning(s); }))]));
+      show(r.text.map(function (t) { return P(t); }).concat([act(B("Go to bed", to(function () { E.morning(s); })))]));
       return;
     }
     kids = [h("h2", { "class": "who" }, r.id2 ? names([r.id, r.id2]) : x.name), r.id2 ? null : P((r.type === "uncalled" || r.type === "duet" ? x.title + ", uncalled" : x.title), "title")];
@@ -160,16 +179,16 @@
     r.text.forEach(function (t) { kids.push(P(t)); });
     if (r.ask) {
       kids.push(P(r.ask));
-      if (r.choice == null) kids.push(h("div", { "class": "stack" }, x.choices.map(function (c, i) { return B(c.t, to(function () { E.host(s, i); r.left = E.leaving(s); }), "choice"); })));
+      if (r.choice == null) kids.push(act.apply(null, x.choices.map(function (c, i) { return B(c.t, to(function () { E.host(s, i); r.left = E.leaving(s); }), "choice"); })));
       else { kids.push(P(x.choices[r.choice].t, "chose")); kids.push(P(r.reply)); }
     } else if (r.left === undefined) { r.left = E.leaving(s); save(); }
     if (r.left) kids.push(P(r.left));
-    if (!r.ask || r.choice != null) kids.push(B("Say good night", to(function () { E.morning(s); })));
+    if (!r.ask || r.choice != null) kids.push(act(B("Say good night", to(function () { E.morning(s); }))));
     show(kids);
   }
   function morning() {
     var r = s.result;
-    show([P(r.morning, "opener"), r.gift && s.noise >= 5 ? P("The walls are still " + IG.NOISE[s.noise] + " a little.", "small") : null, B("Next evening", evening), P(!canSave ? "This browser won't let the game keep your place, so leave the tab open if you want to come back to this house." : s.night !== 1 && s.night % 9 ? null : "This is a good place to stop, if you'd like to. So is anywhere.", "small")]);
+    show([P(r.morning, "opener"), r.gift && s.noise >= 5 ? P("The walls are still " + IG.NOISE[s.noise] + " a little.", "small") : null, P(!canSave ? "This browser won't let the game keep your place, so leave the tab open if you want to come back to this house." : s.night !== 1 && s.night % 9 ? null : "This is a good place to stop, if you'd like to. So is anywhere.", "small"), act(B("Next evening", evening))]);
   }
 
   /* ---------- the last night */
@@ -177,15 +196,15 @@
   function finaleSoFar() { var st = steps(), out = []; st.slice(0, Math.max(0, s.fstep - 1)).forEach(function (g) { out = out.concat(g[1]); }); return out; }
   function finale() {
     var F = IG.FINALE, st = steps(), n = s.fstep, next = to(function () { s.fstep++; if (s.fstep >= 2 && st[s.fstep - 2]) IG.sound.arrive(st[s.fstep - 2][0]); if (s.fstep > st.length + 1) { E.finish(s); s.fstep = 9; } });
-    if (n < 2) return show(F.pages[n].map(function (t) { return P(t, n ? "opener" : null); }).concat(B(n ? "Open it" : "Put the kettle on", next)));
+    if (n < 2) return show(F.pages[n].map(function (t) { return P(t, n ? "opener" : null); }).concat(act(B(n ? "Open it" : "Put the kettle on", next))));
     var g = st[n - 2];
-    show([P(F[g[0]], "opener")].concat(g[1].map(function (id) { return P(IG.byId[id].final); }), B(n - 1 < st.length ? "There's someone behind them" : "Shut the door, not quite", next)));
+    show([P(F[g[0]], "opener")].concat(g[1].map(function (id) { return P(IG.byId[id].final); }), act(B(n - 1 < st.length ? "There's someone behind them" : "Shut the door, not quite", next))));
   }
   function ended() {
     var F = IG.FINALE, u = IG.GUESTS.length - E.met(s).length;
     show([P(F.close[0], "opener"), P(F.close[1]), P(F.close[2]), P(F.close[3]), P(F.end), h("h2", {}, "The Invitation Game"),
       P(u > 0 ? "That's the end, though the house goes on. There are " + (u === 1 ? "one more" : u) + " out there who've never seen it, some of them waiting for other weather." : "That's the end, though the house goes on. There's nobody out there now who hasn't sat in it."),
-      B("Go on keeping the house", evening), B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft")]);
+      act(B("Go on keeping the house", evening), B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft"))]);
   }
 
   /* ---------- guest book, pause, questions */
@@ -221,13 +240,15 @@
     document.body.classList.add("paused"); IG.sound.hush(true);
     var d = dialog("pause", [h("h2", {}, "Paused"), P("The house will keep. " + (canSave ? "Your place is saved, so you can shut this and come back in an hour or a month." : "This browser won't save your place, so leave the tab open.")), B("Carry on", function () { d.close(); }),
       h("details", {}, [h("summary", {}, "How it works"), P("Each evening you have a few hours. Each job takes one. Different guests like different houses, and some like a job left undone."), P("Then you can write a letter, or not. Letters carry, and every one leaves the house a little louder. When it's loud, guests pass by. Sitting by the stove settles it, and so does an evening without a letter."), P("Once a guest knows the way, they may come on a night when you haven't written. That's where all this is going."), P("The guest book remembers what everybody likes.")]),
-      h("details", {}, [h("summary", {}, "Where the sky comes from"), P("The hour is Pretoria's. The Moon is worked out from the date. The weather comes from Open-Meteo.com, and is looked up at the start of each evening. Nothing about you is collected; the save stays in this browser.")]),
+      h("details", {}, [h("summary", {}, "Where the sky comes from"), P("The hour is Pretoria's. The Moon is worked out from the date. The weather comes from Open-Meteo.com, and is looked up at the start of each evening. The game collects nothing about you, and the save stays in this browser. The website it sits on counts its visitors.")]),
       s.night ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", function () { d.close(); fresh(); }); }, "soft") : null]);
   }
 
   /* ---------- begin */
   page = document.getElementById("page"); bar = { sky: document.getElementById("sky") };
   S.build(document.getElementById("scene"));
+  window.addEventListener("scroll", cue, { passive: true }); window.addEventListener("resize", cue);
+  document.getElementById("panel").addEventListener("scroll", cue, { passive: true });
   document.getElementById("b-book").addEventListener("click", book);
   document.getElementById("b-pause").addEventListener("click", pause);
   document.getElementById("pause").addEventListener("close", function () { document.body.classList.remove("paused"); IG.sound.hush(false); });

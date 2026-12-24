@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Made by build.js from the files in src/. Change those, not this. -->
 <html lang="en-ZA">
 <head>
 <meta charset="utf-8">
@@ -7,7 +8,120 @@
 <meta name="description" content="A quiet game about making the house ready. You can't summon a guest; you can only invite.">
 <meta name="theme-color" content="#1f2f2b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23324a52'/%3E%3Cpath d='M4 16 9 8h14l5 8z' fill='%238e4438'/%3E%3Cpath d='M7 16h18v10H7z' fill='%23d8cda9'/%3E%3Cpath d='M13 18h6v8h-6z' fill='%23f3b95a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root {
+  --earth: #1f2f2b; --earth2: #2a3d37; --line: #48605680; --text: #e9e6d6; --dim: #a9b8a9; --lamp: #f0bd62; --paper: #f3efdf; --ink: #26343a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+  --s0: #16243c; --s1: #33485f; --s2: #6d7f86; --h1: #24394a; --h2: #1f3238; --gr: #2a3f35; --tw: #f0bd62; --star: .8;
+}
+body.part-small { --s0: #0d1727; --s1: #1f3049; --s2: #3f5468; --h1: #182a3b; --h2: #15262c; --gr: #20332c; --star: 1; --tw: #7d745a; }
+body.part-dawn { --s0: #5d7696; --s1: #c3a9ab; --s2: #f3cfa8; --h1: #7b8796; --h2: #5a7070; --gr: #4c6853; --star: .12; --tw: #f6d99b; }
+body.part-day { --s0: #6d9dae; --s1: #b5cbbd; --s2: #f1dca9; --h1: #8ba79f; --h2: #6f9079; --gr: #5d7d55; --star: 0; --tw: #54685f; }
+body.part-dusk { --s0: #474870; --s1: #a8718a; --s2: #f0ab7d; --h1: #5c5877; --h2: #45505f; --gr: #3b5045; --star: .35; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; background: var(--earth); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); background: var(--earth); font: 1.125rem/1.55 var(--serif); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; border-radius: 6px; }
+#page:focus { outline: none; }
+
+/* layout: on a phone the words sit in the ground under the house; on a computer they stand beside it */
+#scene { position: sticky; top: 0; z-index: 2; height: 58vw; max-height: 36vh; overflow: hidden; background: var(--gr); }
+#ig-svg { display: block; width: 100%; height: 100%; }
+#panel { padding: 0 1.15rem; max-width: 40rem; margin: 0 auto; }
+#bar { display: flex; flex-wrap: wrap; gap: .1rem 1rem; justify-content: space-between; align-items: center; padding: .55rem 0 .35rem; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--dim); }
+#sky { margin: 0; } #sky span + span::before { content: "·"; margin: 0 .45em; }
+#bar nav { display: flex; margin: 0 -.5rem; }
+#bar button { background: none; border: 0; padding: .55rem .5rem; min-height: 44px; color: var(--dim); }
+#bar button:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(min(24rem, 48vw), 1fr); height: 100vh; overflow: hidden; }
+  #scene { position: relative; height: 100vh; max-height: none; }
+  #panel { overflow-y: auto; height: 100vh; margin: 0; max-width: none; padding: .6rem clamp(1.5rem, 3vw, 3.2rem) 0; }
+  #page { max-width: 34rem; }
+}
+
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; font-weight: 500; margin: 1.2rem 0 1rem; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 1.125rem; font-weight: 600; margin: 1.5rem 0 .4rem; color: var(--lamp); }
+h2.who { font-size: 1.7rem; font-weight: 500; line-height: 1.15; margin: 1.2rem 0 0; color: var(--text); }
+p { margin: 0 0 .8rem; text-wrap: pretty; }
+.opener { font-size: 1.25rem; line-height: 1.45; margin-top: 1.1rem; }
+.title, .small { color: var(--dim); } .small { font-size: 1rem; } button + .small, .two + .small { margin-top: 1.1rem; }
+.hint { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .7rem 0; color: #f3dcae; }
+.signs { margin: 0; padding: 0; list-style: none; } .signs li { margin: 0 0 .55rem; } .signs em { color: #f3dcae; } .signs .known { color: var(--dim); }
+.log p { color: var(--dim); margin-bottom: .4rem; } .log div:last-child p { color: var(--text); } .log p.noticed, .log div:last-child p.noticed { color: #f3dcae; font-style: italic; } .signs .heard { color: #f3dcae; }
+.chose { color: #f3dcae; padding-left: .9rem; border-left: 1px solid var(--lamp); }
+
+.go, .soft, .choice { min-height: 48px; padding: .6rem 1.25rem; border-radius: 10px; border: 1px solid transparent; margin: .7rem .6rem 0 0; text-align: left; }
+.go { background: var(--lamp); color: #2a2110; } .go:hover { background: #f8cd7c; }
+.soft { background: transparent; border-color: #5d766a; } .soft:hover { border-color: var(--lamp); }
+button:disabled { opacity: .42; cursor: default; }
+/* always in view: sits after the words, or along the bottom edge when the words run past it */
+.act { position: sticky; bottom: 0; z-index: 1; background: var(--earth); margin-top: .4rem; padding: .2rem 0 calc(1rem + env(safe-area-inset-bottom)); }
+.act::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.6rem; background: linear-gradient(transparent, var(--earth)); pointer-events: none; }
+.more { display: none; position: absolute; right: 0; bottom: 100%; z-index: 1; min-height: 44px; padding: .4rem .9rem; border: 1px solid #4b6358; border-radius: 22px; background: var(--earth2); color: #f3dcae; font-size: 1rem; } .hidden-below .more { display: block; }
+.act h2 { margin-top: .5rem; } .act > .small { margin: .8rem 0 0; }
+.choice { display: block; width: 100%; margin: .5rem 0 0; background: var(--earth2); border-color: #4b6358; } .choice:hover { border-color: var(--lamp); }
+.tasks { display: flex; gap: .4rem; margin: .3rem 0 .5rem; }
+.task { flex: 1 1 auto; min-height: 46px; padding: .5rem .4rem; border-radius: 10px; border: 1px solid #4b6358; background: var(--earth2); } .task:hover:not(:disabled) { border-color: var(--lamp); } .task.open { border-color: var(--lamp); color: var(--lamp); }
+.options { display: grid; gap: .4rem; margin-bottom: .4rem; } .act .options + .soft, .act .tasks + .soft { margin-top: .1rem; }
+.option { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; text-align: left; min-height: 48px; align-items: center; padding: .5rem .95rem; background: transparent; border: 1px solid #4b6358; border-radius: 10px; }
+.option b { font-weight: 600; } .option span { color: var(--dim); } .option:hover:not(:disabled) { border-color: var(--lamp); }
+
+.paper { background: var(--paper); color: var(--ink); padding: 1.1rem 1.3rem .5rem; margin: 1.1rem 0 .4rem; border-radius: 2px; font-size: 1.25rem; font-style: italic; transform: rotate(-.5deg); min-height: 9.2rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip { min-height: 44px; padding: .35rem .85rem; border-radius: 22px; border: 1px solid #4b6358; background: transparent; } .chip:hover { border-color: var(--lamp); }
+.chip[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.byname { margin-top: .5rem; } summary { cursor: pointer; padding: .6rem 0; color: var(--dim); } summary:hover { color: var(--text); }
+.two { display: flex; flex-wrap: wrap; }
+
+dialog { border: 1px solid #4b6358; border-radius: 14px; background: var(--earth); color: var(--text); width: min(36rem, calc(100vw - 1.5rem)); max-height: min(86vh, 54rem); padding: 1.2rem 1.4rem 1.6rem; overflow-y: auto; }
+dialog::backdrop { background: #0c1614b0; } dialog h2:first-child { margin-top: 0; font-size: 1.5rem; font-weight: 500; color: var(--text); }
+.dhead { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -1.2rem; background: var(--earth); padding: .4rem 0; z-index: 1; } .dhead h2 { margin: 0; font-size: 1.5rem; font-weight: 500; color: var(--text); } .dhead .soft { margin: 0; }
+h3 { font-size: 1.125rem; font-weight: 600; color: var(--lamp); margin: 1.3rem 0 .3rem; } h4 { font-size: 1.2rem; font-weight: 500; margin: 0; }
+.entry { display: grid; grid-template-columns: 92px 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--line); } .entry p { margin: 0 0 .25rem; } .unmet { display: block; } .fig { width: 92px; height: 82px; }
+
+/* ---------- the drawing */
+.s0 { stop-color: var(--s0); } .s1 { stop-color: var(--s1); } .s2 { stop-color: var(--s2); }
+.stars { opacity: var(--star); } .w-cloud .stars, .w-storm .stars, .w-fog .stars { opacity: 0; }
+.halo { fill: #f6f0d2; } .moondark { fill: #8fa0b0; opacity: .2; } .moonlit { fill: #f6f0d2; } .part-day .moonlit { fill: #fbf8ea; opacity: .8; } .w-cloud #ig-moon { opacity: .55; }
+.clouds path { fill: #dfe3dc; opacity: .2; } .part-day .clouds path, .part-dawn .clouds path { opacity: .5; } .w-storm .clouds path { fill: #2b3444; opacity: .6; }
+.h1 { fill: var(--h1); } .h2 { fill: var(--h2); } .town path { fill: var(--h2); } .tw { fill: var(--tw); }
+.ground { fill: var(--gr); } .path { fill: #a99a78; opacity: .5; } .sweptstep .path { opacity: .85; } .tufts path { stroke: #8fa06a; stroke-width: 1.6; fill: none; opacity: .55; }
+.fence path { stroke: #8a7a62; stroke-width: 3.4; fill: none; opacity: .8; }
+.tree > path { stroke: #4a3b35; fill: none; stroke-linecap: round; } .leaves { fill: #6f5f8c; } .part-day .leaves, .part-dawn .leaves { fill: #9582b5; }
+.rainfall { display: none; } .rainfall path { stroke: #cfe0e6; stroke-width: 1.3; opacity: .42; fill: none; } .w-rain .rainfall { display: block; }
+.fog { display: none; } .fog path { fill: #dfe3dc; opacity: .34; } .w-fog .fog { display: block; }
+.noise path { fill: none; stroke: #f3dcae; stroke-width: 1.6; opacity: .4; }
+.wall { fill: #d6cba8; } .wallshade { fill: #6d5c45; opacity: .3; } .crack { fill: none; stroke: #a59873; stroke-width: 1.6; } .boards { fill: #7d5a3c; } .shell { fill: #efe7cf; }
+.pane { fill: var(--s1); } .sash { fill: none; stroke: #8a6a4a; stroke-width: 5; }
+.roof { fill: #8e4438; } .ribs { stroke: #6f3229; stroke-width: 1.5; fill: none; opacity: .7; } .eave { stroke: #5b2821; stroke-width: 5; stroke-linecap: round; } .stack { fill: #b9ab8c; } .stack2 { fill: #8f8268; }
+.smoke path, .steam path { fill: none; stroke: #eceae0; stroke-linecap: round; } .smoke path { stroke-width: 9; opacity: .16; } .steam path { stroke-width: 2.4; opacity: .6; } .steam, .fire { opacity: 0; transition: opacity 1.2s; } .cooking .steam, .cooking .fire { opacity: 1; } .haspot .pots { display: none; }
+.dirt { fill: #7a6748; transition: opacity 1.4s; } .swept .dirt { opacity: 0; }
+.chimneyglass { fill: #e6ecea; opacity: .6; }
+.dark { fill: #101f2d; opacity: .56; transition: opacity 1.4s; } .part-day .dark, .part-dawn .dark { opacity: .4; } .lit-one .dark { opacity: .36; } .lit-all .dark { opacity: .06; }
+.glow { opacity: 0; transition: opacity 1.4s; } .lit-one .glow.one { opacity: .8; } .lit-all .glow.all { opacity: .5; } .cooking .fireglow { opacity: .7; }
+.fl { fill: #ffe3a1; opacity: 0; transition: opacity 1s; } .lit-one .fl.one, .lit-all .fl { opacity: 1; }
+.spill { opacity: 0; transition: opacity 1.4s; } .lit-one .spill { opacity: .22; } .lit-all .spill { opacity: .7; }
+.doorleaf path { fill: #86664a; } .doorleaf .ajar { fill: #9a7857; } .greendoor .doorleaf path { fill: #41704f; } .greendoor .doorleaf .ajar { fill: #4f8a61; }
+.shine { opacity: .8; } .nominute .minute { display: none; } .arm { display: none; } .arm.rest { display: block; }
+.p-sweep .rest, .p-light .rest, .p-cook .rest, .p-sing .rest, .p-write .rest { display: none; } .p-sweep .sweep, .p-light .light, .p-cook .cook, .p-sing .sing, .p-write .write { display: block; }
+#ig-keeper { transition: transform 1s cubic-bezier(.45,.05,.35,1); }
+
+.moves .smoke path { animation: drift 9s ease-in-out infinite alternate; } .moves .rainfall path { animation: fall 1.5s linear infinite; }
+.moves .noise path { animation: ring 5s ease-in-out infinite; } .moves .breathe { animation: breathe 6s ease-in-out infinite; } .moves .sway { animation: sway 5s ease-in-out infinite; }
+.moves.w-wind .leaves { animation: lean 4s ease-in-out infinite; transform-origin: 800px 330px; } .moves.w-wind .sway { animation-duration: 2.4s; } .moves .clouds { animation: clouds 90s linear infinite alternate; } .moves .fog path { animation: clouds 60s linear infinite alternate; }
+.moves .glowpulse, .moves .fire { animation: pulse 4s ease-in-out infinite; } .moves:not(.cooking) .fire { animation: none; } .moves.w-storm .s2 { animation: sheet 17s ease-in-out infinite; }
+.moves .p-sweep .kbody { animation: broom 1.4s ease-in-out 3; } .moves .p-sing .note { animation: note 2.6s ease-out infinite; } .moves .note.n2 { animation-delay: 1.2s; } .moves .steam path { animation: drift 5s ease-in-out infinite alternate; }
+.moves .arriving { animation: come 1.6s ease-out both; } .moves .arriving.a-wind { animation-name: blow; } .moves .arriving.a-ancestor { animation-name: fade; } .moves .arriving.a-god { animation-name: pop; animation-duration: .9s; }
+.moves .idle { animation: bob 6s ease-in-out infinite; } .moves .idle.a-wind { animation: lean2 5s ease-in-out infinite; } .moves .idle.a-ancestor { animation: none; } .moves #page.in, .in { animation: rise .5s ease-out; }
+@keyframes drift { to { transform: translate(5px,-5px); } } @keyframes fall { to { transform: translate(-104px,500px); } } @keyframes ring { 50% { opacity: .12; } } @keyframes breathe { 50% { transform: skewX(1.6deg) scaleX(.97); } }
+@keyframes sway { 50% { transform: rotate(5deg); } } @keyframes lean { 50% { transform: skewX(-4deg); } } @keyframes lean2 { 50% { transform: skewX(-4deg) translateX(3px); } } @keyframes clouds { to { transform: translateX(70px); } } @keyframes pulse { 50% { opacity: .55; } }
+@keyframes sheet { 0%,88%,100% { stop-color: var(--s2); } 93% { stop-color: #aab4bd; } } @keyframes broom { 50% { transform: translateX(16px); } } @keyframes note { from { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-20px); } }
+@keyframes come { from { opacity: 0; transform: translateX(-70px) scaleY(.25); } } @keyframes blow { from { opacity: 0; transform: translateX(-130px) skewX(28deg); } } @keyframes fade { from { opacity: 0; } } @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.7); } } @keyframes bob { 50% { transform: scaleY(.985); } } @keyframes rise { from { transform: translateY(6px); } }
+.paused #scene * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body class="part-night" data-phase="title">
 <div id="scene"></div>
@@ -26,13 +140,1788 @@
 <dialog id="pause" aria-label="Paused"></dialog>
 <dialog id="ask" aria-label="Are you sure?"></dialog>
 <noscript>This game needs JavaScript to run.</noscript>
-<script src="js/guests.js"></script>
-<script src="js/words.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/figures.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/main.js"></script>
+<script>
+/* The guests. Every river, wind, ancestor and small god here was invented for this game.
+   any    : what the sky must be doing for them to be about (one match is enough)
+   not    : what keeps them away
+   loves / hates : things you can do, and things other guests have left in the house
+   honest : they come more readily if the letter admits you are alone
+*/
+(function (root) {
+  "use strict";
+  var GUESTS = [
+    /* ------------------------------------------------ RIVERS */
+    {
+      id: "ombrel", name: "Ombrel", kind: "river", title: "the Slow River",
+      any: ["calm", "cloud", "night", "new", "waning", "waxing"], not: ["storm"],
+      when: "Travels on still or cloudy evenings, and takes most of the week about it.",
+      loves: ["still", "hum", "salt"], hates: ["silly"], honest: true,
+      sign: "The ground by the gate is darker than it was, and nobody has spilled anything.",
+      sign2: "The path has gone soft, all the way up, at about the speed of a snail.",
+      taste: "Somebody unhurried is coming up through the grass. Whenever you go quiet, they come a little further.",
+      near: "There is a damp patch halfway up the path, where somebody slow heard something quick and thought better of it.",
+      arrive: ["First the mat is damp. A good while later, so is the hall. By the time you've decided it must be the roof, there is a river in your chair, brown and broad, and he has apparently been saying good evening since ten past.",
+        "“I was going to tell you,” says Ombrel, and stops. It is a very comfortable stop. He might be a week in it."],
+      ask: "The sentence hangs there.",
+      choices: [
+        { t: "Wait for the rest of it", ease: true, r: "You wait. The lamp burns down a finger's width. “…that I like your floor,” says Ombrel, and you are surprised how much you needed to hear it." },
+        { t: "Finish it for him", r: "“That it's late?” you offer. “Hm,” says Ombrel kindly, and puts the sentence away for another year." }],
+      gift: ["water", "a basin", "In the morning there is a basin by the door that you didn't own yesterday. You empty it. You come back and it is full."],
+      more: "One lily pad has opened in the basin. It must have been thinking about it since the last time.",
+      again: ["Ombrel picks up the sentence he left here last time. You had both forgotten how it began. It turns out to be about reeds, and it is very good.",
+        "He falls asleep in the chair. It sounds like water going under a bridge at night. You do the mending beside him."],
+      leave: "“You needn't write,” says Ombrel at the gate. You go in, and wash up, and bank the fire. “I'll have set out already,” he finishes, outside.",
+      uncalled: "The mat is damp. You didn't write. “I was passing,” says Ombrel, who has never passed anything in under a month and must have set out before you even thought of him.",
+      final: "Ombrel is first, which astonishes everyone. He left a fortnight ago, to be on time."
+    },
+    {
+      id: "skitter", name: "Skitter", kind: "river", title: "a stream, three kilometres long",
+      any: ["rain", "storm", "day", "dawn"], not: ["dry"],
+      when: "Out in the daytime, or whenever it rains, mostly running.",
+      loves: ["silly", "sweet", "frog"], hates: ["still"],
+      sign: "Something small is running along the gutter, giggling, and then running back.",
+      sign2: "Someone has turned on the garden tap, shrieked with laughter, and turned it off.",
+      taste: "Whoever it is can't keep still, and smells the air every time a kitchen door opens. She's hoping for sugar and a daft song.",
+      near: "A line of tiny splashes comes right up to the window. She looked in, saw everyone sitting quietly, and went off to find a drain.",
+      arrive: ["“I'm a river,” says somebody at about knee height. “I'm a whole river. I'm three kilometres long. Do you want to hear a joke?”",
+        "Skitter has come in through the keyhole and is already under the table, over the table, and in the sugar. “So there's this bridge,” she says, “and there's this duck.”"],
+      ask: "She is waiting for you to ask about the duck.",
+      choices: [
+        { t: "“What about the duck?”", ease: true, r: "“That's as far as I've got!” says Skitter, thrilled. Nobody has ever let her reach that part. She tells it four more times and it stops there every time and gets funnier." },
+        { t: "Ask her to mind the rug", r: "She minds it beautifully. She goes around the edge on tiptoe, all three kilometres of her, one after the other." }],
+      gift: ["pebbles", "seven wet pebbles", "She has left seven wet pebbles on the windowsill, in order of niceness. In the morning they are in a different order."],
+      more: "There are eight pebbles on the sill now. The new one is a button that has been told it can be a pebble.",
+      again: ["Skitter has a new joke. It has the same bridge in it, but this time there's a goat. She has to lie down on the floor, everywhere, until she can breathe.",
+        "She has brought a leaf. It was a boat on the way here. She'd like you to hold it while she goes round the room to be the sea."],
+      leave: "“I know the WAY now!” shouts Skitter from the road. “It's DOWN!”",
+      uncalled: "“You didn't ask me!” shouts Skitter through the keyhole, delighted. “I just CAME! I can just DO that!” She has to go out and come in again to enjoy it properly.",
+      final: "Skitter comes in through the keyhole, the window and the tap, so as to be here three times."
+    },
+    {
+      id: "undermarrow", name: "The Undermarrow", kind: "river", title: "the River Below",
+      any: ["small", "new", "dry", "waning", "night"], not: [],
+      when: "Rises in dark places: the small hours, moonless nights, dry spells.",
+      loves: ["dark", "hum", "stair"], hates: ["lamps"], honest: false,
+      sign: "If you put your palm flat on the floor, the floor is listening.",
+      sign2: "The kettle on the stove shivers, though nothing has walked past. Nothing on top of the floor, anyway.",
+      taste: "Under the boards, somebody is feeling for the way up. Light seems to confuse them. A low note seems to help.",
+      near: "In the night the floorboards rose by the width of a breath, met all that lamplight, and sank again without complaint.",
+      arrive: ["A knock comes from underneath. You lift the rug, and then the board, and there in the dark is more dark, moving.",
+        "“Forgive the hour,” says the Undermarrow. The voice is cool and very well brought up. “I have never seen your house. I have only ever held it up. I wondered what it was like.”"],
+      ask: "They have no eyes that you can find.",
+      choices: [
+        { t: "Describe the room, slowly", ease: true, r: "You tell them about the table, the crack like a rabbit, the place where the wall is warm. The Undermarrow says each thing back to you once, softly, like someone learning a street." },
+        { t: "Fetch a lamp so they can look", r: "“How thoughtful,” they say, and shrink from it by about a foot. You blow it out. “How much more thoughtful,” they say." }],
+      gift: ["cool", "a cold place under the floor", "Under the loose board there is now a cold, clean hollow where milk stays fresh and tempers do too."],
+      more: "The cold place has gone a little deeper. There's a shelf in it, cut by nobody, with room for one more jug.",
+      again: ["The Undermarrow has been thinking about the rabbit in the wall. They'd like to know whether it has moved. You look, and say you believe it has.",
+        "They tell you what your house sounds like from beneath: the chair, the kettle, you crossing to the window and crossing back. “I set my evenings by it,” they say."],
+      leave: "“Pray don't trouble to write,” says the Undermarrow, lowering the board after them. “I shall hear you thinking of it.”",
+      uncalled: "The rug lifts politely at one corner. “I heard you decide not to write,” says the Undermarrow. “One hears a pen being put down. I thought: then I shall just go up.”",
+      final: "The rug folds itself back and the Undermarrow rises, holding up the floor with one hand out of habit."
+    },
+    {
+      id: "vasha", name: "Vasha Twice-Bridged", kind: "river", title: "the Town River",
+      any: ["dusk", "day", "clear", "full", "waxing"], not: [],
+      when: "Goes visiting in good light: by day, at dusk, under a decent Moon.",
+      loves: ["lamps", "bread", "chime"], hates: ["dust"],
+      sign: "Down in the town, both bridges are standing over nothing in particular.",
+      sign2: "Somebody is telling the whole street about somebody's gate.",
+      taste: "She's heading for whichever house is lit up brightest, and hoping somebody's baked. She'll run a finger along the shelf.",
+      near: "She was at the window. You can tell by the perfume of wet stone. She saw the state of the corners, and remembered another engagement.",
+      arrive: ["“Two bridges,” says the river in your doorway, before you can offer her a seat. “Your average river has one. I don't mention it.”",
+        "Vasha has come straight from town, with the whole of town's business in her. She knows who is painting their gate, and why, and what colour it was going to be before the argument."],
+      ask: "She lowers her voice and leans in. “Now. What have you heard?”",
+      choices: [
+        { t: "Tell her something small and true", ease: true, r: "You tell her the cat next door has started waiting at your gate. Vasha takes this in with enormous care. “I shall tell no one,” she says, and you can see it's the finest thing she's been given all week." },
+        { t: "Ask for the gossip instead", r: "You get it. It takes an hour. By the end you feel you've been carried through every street in the town and set down gently at the other side." }],
+      gift: ["wishes", "a jar of thrown wishes", "She has left a jar of small bright things people have dropped off her bridges. “Wishes,” says the label. “None of them mine to grant. Pretty, though.”"],
+      more: "The jar is fuller. On top lies one that says, very small, I hope the person at the end house is all right.",
+      again: ["“They're building a third,” says Vasha, stricken. You sit with her. By midnight she has decided that three is a good number and was her idea.",
+        "She does all the voices of the market. You laugh until your side hurts, and she looks, for a moment, like a much younger river."],
+      leave: "“Don't write,” says Vasha, drawing on her gloves. “I hear everything anyway. I'd only have to act surprised.”",
+      uncalled: "“I wasn't asked,” Vasha announces, sweeping in, “and I want it known that I came regardless.” It will be known. By breakfast it will be known on both banks.",
+      final: "Vasha arrives on both banks at once, having told absolutely everyone."
+    },
+    {
+      id: "hessel", name: "Hessel", kind: "river", title: "who is Mostly Sand",
+      any: ["dry", "hot", "clear", "calm", "day"], not: ["rain", "storm"],
+      when: "About in dry, clear weather. Rain embarrasses him.",
+      loves: ["dust", "soup", "water"], hates: ["floor"], honest: true,
+      sign: "A thin line of sand has crossed the road, looked both ways, and stopped.",
+      sign2: "There's a little dune against the gatepost. It moves aside when you look at it.",
+      taste: "He's worried about the mess he'll make. A house that was already a bit gritty would be a great relief to him.",
+      near: "He got to the step. It was so clean that he took his sand home again, every grain.",
+      arrive: ["“Don't get up,” says somebody made almost entirely of sand. “I'm not really here. I run once every seven years, and it isn't this one.”",
+        "Hessel stands in the doorway holding himself together with both arms. A little of him gets away across the floor. He watches it go, mortified."],
+      ask: "“I'm so sorry,” he says. “About the floor. And about the not being water.”",
+      choices: [
+        { t: "Pour him a bowl of soup", ease: true, r: "He holds the bowl a long time before drinking. The sand at his edges darkens, and for a minute there is a definite trickle. “There,” he says, very quietly. “That's what I sound like.”" },
+        { t: "Ask when he'll run again", r: "“People do ask,” says Hessel. He looks at his feet, or where they'd be. You wish you had asked something else, and you both look at the fire until it's all right again." }],
+      gift: ["sand", "a line of fine sand", "There is a line of fine pale sand across the threshold. It won't be swept. It keeps the footprint of whoever came last."],
+      more: "The line of sand has little ripples in it this morning, as though something had run over it.",
+      again: ["“I had a puddle,” says Hessel, before he's even inside. “On Tuesday. It lasted till lunch.” You get out the good bowls.",
+        "He shows you where he used to go, drawing it on the table with a finger. It's a long way. You pass him the salt cellar to be the mountains."],
+      leave: "He goes down the path leaving a trail. At the gate he looks back along it. “Well,” says Hessel, “I'll be able to find it again.” So he won't need a letter.",
+      uncalled: "Hessel is on the step, astonished at himself. “I thought, they haven't asked,” he says. “And then I noticed I was already at your gate.”",
+      final: "Hessel comes up the path, and he is running. It's a small trickle, and everybody stands up for it."
+    },
+    {
+      id: "ferrow", name: "Dame Ferrow", kind: "river", title: "in Spate",
+      any: ["storm", "rain", "full", "dawn", "wind"], not: ["dry"],
+      when: "Comes with heavy weather, a full Moon, or the first grey light.",
+      loves: ["step", "oldsong", "door"], hates: ["sweet"],
+      sign: "Every glass in the cupboard has begun, very quietly, to ring.",
+      sign2: "A very large something is going round the outside of the town, on tiptoe.",
+      taste: "She's enormous, and terrified of breaking something. A clear step would help, and so would an old tune to walk in time to.",
+      near: "There's a tide line on the gate, chest high. She stood there a good while, working out whether she'd fit, and decided not to risk your things.",
+      arrive: ["The whole doorway goes brown and loud and then, with an effort you can feel in your teeth, quiet. Dame Ferrow has turned sideways to come in.",
+        "She has carried off barns. She is carrying one of your teacups now, in both hands, with her elbows pressed to her sides. “I don't get asked in,” she says. “It's the furniture. People worry.”"],
+      ask: "The cup trembles a little in its saucer.",
+      choices: [
+        { t: "Give her the good cup", ease: true, r: "You take away the plain one and give her the one with the gold edge. Dame Ferrow looks at it, then at you. She doesn't spill a drop all night, and leaves the washing-up done and the riverbed raked." },
+        { t: "Move the shelf out of the way", r: "“Sensible,” she says, a shade too brightly, and helps you move it. She has moved bigger. She puts it down like an egg." }],
+      gift: ["mark", "a blue line on the wall", "Round the whole room, at the height of your shoulder, runs a neat blue line. SO FAR, it says, in careful letters, AND NO FURTHER. I PROMISE. F."],
+      more: "A second line has been added, lower down. AVERAGE, it says. ON A GOOD DAY.",
+      again: ["Dame Ferrow has been practising. She sits down on a chair, an actual chair, and it holds. Neither of you mentions it. You're both extremely proud.",
+        "She hums the old song an octave below anything you knew was there. Out in the dark, the culverts join in."],
+      leave: "“I've got the size of it now,” says Dame Ferrow, measuring your doorway with her eyes. “You needn't write. I'll know if I'll fit.”",
+      uncalled: "There's a knock. It is the softest knock you've ever heard, done by something the size of a hillside. “Only if it's no trouble,” says Dame Ferrow.",
+      final: "Dame Ferrow comes in sideways out of habit, then looks at the door, and tries it straight. She fits. She always did."
+    },
+
+    /* ------------------------------------------------ WINDS */
+    {
+      id: "pell", name: "Pell", kind: "wind", title: "who Tries the Doors",
+      any: ["wind", "day", "dusk", "cloud", "waxing"], not: [],
+      when: "Works the street in daylight and early evening, and any time there's a breeze.",
+      loves: ["step", "sweet", "buttons"], hates: ["still"],
+      sign: "Something is trying all the door handles on the street, one by one.",
+      sign2: "Next door's gate opens and shuts. Then the one after that. Then a cough, as if from someone caught at it.",
+      taste: "He likes a clean step to stand on while he fiddles with the lock, and something sugary cooling where he can reach it.",
+      near: "Every pocket of the coat by the door has been turned out and politely turned back in. He looked for somebody up and about, and found the house at rest.",
+      arrive: ["Your door handle goes down, up, down. The letterbox opens. An eye would look through it, if winds had eyes. Then the kitchen window, which you'd forgotten about, says ha.",
+        "“Didn't break in,” says Pell. “It was open. They're all open, you'd be amazed.” He's wearing a hat you lost in the spring."],
+      ask: "He sees you looking at the hat.",
+      choices: [
+        { t: "“It suits you.”", ease: true, r: "Pell goes pink, as far as a draught can. Nobody has ever told him that; they generally run after him. He wears the hat all evening at a more careful angle." },
+        { t: "“Is that my hat?”", r: "“Is it?” says Pell, with wide interest, and puts it on your head. It's warm. It smells of about forty other gardens." }],
+      gift: ["chime", "a chime of keys", "Under the eaves hangs a chime made of keys. You try them all. None of them opens anything here. They sound lovely."],
+      more: "Pell has added one more key to the chime. This one does fit your door. He's had it for years.",
+      again: ["“Number nine's still locked,” says Pell, worried. “It's never locked. I left a leaf on the mat so they'd know I'd been.” You say that was kind. “It was a good leaf,” he says.",
+        "He empties his sleeves on the table: a receipt, a feather, half a shopping list. You read the list aloud like a poem. Lemons. String. Something for Thursday."],
+      leave: "“Got the hang of your door,” Pell calls, from halfway up the road. “You needn't write. Leave it on the latch, though. I like to feel useful.”",
+      uncalled: "The handle goes down. Then there's a pause, and then, for the first time in Pell's entire career, a knock.",
+      final: "Pell knocks. Then he opens all the windows, so that nobody else will need to."
+    },
+    {
+      id: "berrin", name: "Aunt Berrin", kind: "wind", title: "of the Washing",
+      any: ["day", "clear", "wind", "dawn", "dry"], not: ["storm"],
+      when: "A good drying wind: mornings, clear skies, washing days.",
+      loves: ["floor", "bread", "blanket"], hates: ["dust"],
+      sign: "All the washing on the line has turned to face your house.",
+      sign2: "A tea towel goes over the roof, folded.",
+      taste: "She's brisk, and she'll look at the floor first and the face second. The smell of a loaf would put her in a good mood.",
+      near: "Somebody has straightened your doormat, sighed, and gone. You can tell it was a sigh. It moved the hedge.",
+      arrive: ["She comes in with her sleeves already rolled. Every cloth in the house stands to attention. “Well, you've made a start,” says Aunt Berrin, which you later learn is the highest thing she says.",
+        "She smells of soap and long grass. In the time it takes you to find her a chair she has folded the towels, the tablecloth, and a map."],
+      ask: "“And when did you last sit down?” she says. “Properly. Not on the edge.”",
+      choices: [
+        { t: "Admit you can't remember", ease: true, r: "“No,” says Aunt Berrin. “I thought not.” She folds you into the armchair, corner to corner, and does the rest of the kitchen herself, telling you about sheets she has known." },
+        { t: "“This morning.”", r: "“Hm,” she says. She has aired the beds of a great many liars, and is fond of most of them." }],
+      gift: ["curtain", "a curtain that breathes", "There's a new curtain at the window, white and plain. It goes in and out very slightly, even with the window shut."],
+      more: "The curtain has been hemmed. In the corner is a small B and, under it, sit down.",
+      again: ["Aunt Berrin has opinions on pegs. You had none. By ten o'clock you have several, and you find that you hold them quite strongly.",
+        "She takes one end of the sheet and you take the other. You walk towards each other, and away, and towards. It's as near to dancing as she'll admit."],
+      leave: "“Save your paper,” says Aunt Berrin, tucking in your collar. “I can see your line from the ridge. I'll know when I'm needed.”",
+      uncalled: "“I was in the area,” says Aunt Berrin. She has come forty miles against herself. “Don't fuss. Is that kettle on?”",
+      final: "Aunt Berrin has brought chairs. Nobody asked her to. She counted."
+    },
+    {
+      id: "corrow", name: "Corrow", kind: "wind", title: "Far from the Sea",
+      any: ["night", "small", "cold", "cloud", "rain", "waning", "fog"], not: [],
+      when: "Blows in at night, or under cloud, from a very long way off.",
+      loves: ["soup", "oldsong", "water"], hates: ["sweet"], honest: true,
+      sign: "There's salt on the air. The sea is a very long way from here.",
+      sign2: "A gull goes over, lost, and calls out to someone who answers.",
+      taste: "Somebody homesick. They'd cross a good many hills for hot soup and a song that's older than the road.",
+      near: "Salt has dried on the gatepost in the shape of a hand. They leaned there a while and listened for something that wasn't playing.",
+      arrive: ["The wind that comes in has been walking for weeks. You can hear it in how they sit down.",
+        "“This is the furthest I've been from it,” says Corrow. You don't have to ask from what. There is a gull's feather in their collar, and their coat drips although it hasn't touched water since the coast."],
+      ask: "“You wouldn't have it here,” Corrow says. “The sound. No. You wouldn't.”",
+      choices: [
+        { t: "Fill a bowl and tilt it to and fro", ease: true, r: "Water goes up one side of the bowl and down the other. Hush. Hush. Corrow puts their whole face near it and shuts their eyes. You do it until your wrists ache, and then you change hands." },
+        { t: "Ask what the sea is like", r: "They try. “It's always just about to say something,” Corrow tells you at last. “And you never mind that it doesn't.”" }],
+      gift: ["salt", "a dish of sea salt", "They've left a dish of grey salt on the table. If you put your ear to it, and nobody's watching, there it is."],
+      more: "There is a very small shell in the salt dish now. You're nearly sure it was a grain yesterday.",
+      again: ["Corrow has learned the name of a hill. They say it carefully, as if it might be a kind of wave.",
+        "“I tried going back,” Corrow says. “Halfway there I missed your soup.” They seem quite shaken by it. You give them more soup."],
+      leave: "“You don't have to write,” says Corrow. “I left some salt. I can always find where I've left some.”",
+      uncalled: "The air turns salt. “I told myself I was going to the coast,” says Corrow, hanging up their coat. “And then I came the long way. Through here. By accident. On purpose.”",
+      final: "Corrow has brought the sound of the sea, under their coat, for everyone to share."
+    },
+    {
+      id: "lull", name: "Lull", kind: "wind", title: "the Pause before Thunder",
+      any: ["calm", "hot", "storm", "new", "small", "dawn"], not: ["wind"],
+      when: "Only when the air stops: before storms, in heat, in the dead calm.",
+      loves: ["still", "dark", "cool"], hates: ["silly", "lamps"],
+      sign: "The crickets stop, all together, as if somebody had come into the room.",
+      sign2: "The trees have stopped. It isn't that the wind dropped. They're listening.",
+      taste: "You can't hear anyone. You can't hear anyone very clearly indeed. They'd be happiest in the dark with somebody who isn't doing anything.",
+      near: "For one moment last night nothing made a sound anywhere. Then a lamp hissed, and the moment picked up its skirts and left.",
+      arrive: ["Nothing comes in. You notice it come in. The clock misses a tick and doesn't seem sorry.",
+        "Lull sits across from you, and the whole room leans slightly, the way a field does. She does not say good evening. She has an air of having nearly said it."],
+      ask: "It's your turn, or it's nobody's.",
+      choices: [
+        { t: "Say nothing", ease: true, r: "You say nothing. She says nothing. It goes on for what might be an hour, and is the best conversation you have had this year." },
+        { t: "“Is it going to storm?”", r: "Lull tips her head. A long way off something enormous clears its throat, and waits for her. She holds up one finger to it: not yet." }],
+      gift: ["hush", "a jar of hush", "On the shelf stands a stoppered jar with nothing in it. The house settles more quickly now. You suspect the nothing."],
+      more: "The jar of hush is fuller. You can tell, because it's harder to see.",
+      again: ["Lull comes and doesn't speak. Halfway through she nearly laughs. You'll be thinking about it for days.",
+        "You are both looking at the same bit of wall. It really is a good bit of wall."],
+      leave: "On her way out Lull rests one finger on the door frame, the way you'd mark a page. You don't think a letter will be needed.",
+      uncalled: "You put down the pen, and the scratch of it stops, and what comes after the scratch is Lull. She was only ever waiting for you to finish.",
+      final: "Everyone stops talking at once, the way it happens at parties, and that is how you know Lull is here."
+    },
+    {
+      id: "brigadier", name: "The Brigadier", kind: "wind", title: "a Dust Devil, Retired",
+      any: ["hot", "dry", "day", "clear", "waxing"], not: ["rain", "storm"],
+      when: "Parades on dry, bright days, in short bursts.",
+      loves: ["dust", "silly", "sand"], hates: ["floor", "still"],
+      sign: "Three leaves on the road have fallen in, and are awaiting orders.",
+      sign2: "Far off, someone shouts “CHARGE,” and then “Oh, look, a beetle.”",
+      taste: "He'll want something on the floor to work with, and he does love a marching song, the sillier the better.",
+      near: "The leaves formed up at your gate, were told there was not one speck in there, not one, and were dismissed.",
+      arrive: ["“AT EASE,” says a column of dust about as high as the table. It goes round twice. “Where was I? Splendid. AT EASE.”",
+        "The Brigadier has fought eleven campaigns, chiefly against hats. He has a fine moustache of grass seed. His attention lasts about forty seconds and he gives you all of it."],
+      ask: "“Now then! We'll need a plan! What's the—” He has seen a crumb. “What's THAT?”",
+      choices: [
+        { t: "Report on the crumb", ease: true, r: "“Crumb, sir. Bread. Arrived this evening.” “CAPITAL,” says the Brigadier, and salutes it. He asks for its record. You make one up. By the end of the evening the crumb is a sergeant." },
+        { t: "Try to keep him on the subject", r: "“The plan, sir.” “What plan?” says the Brigadier, with real interest. It is honestly not possible to be annoyed with him." }],
+      gift: ["vane", "a weathercock", "There is a weathercock on your roof. It doesn't point at the wind. It points, with great conviction, at whatever it noticed last."],
+      more: "The weathercock has been awarded a very small medal.",
+      again: ["“You there! Good to see you! Who are you?” You tell him. “OUTSTANDING,” says the Brigadier, and has it entered in the record next to the crumb.",
+        "He tells you about the Siege of the Umbrella. For nearly a full minute he is quite still, remembering. Then a moth goes by."],
+      leave: "“POSITION NOTED!” cries the Brigadier, writing it on a leaf. “No need for dispatches!” The leaf blows away. He finds the way by heart, it turns out. He's got a great deal of it.",
+      uncalled: "“NO ORDERS!” cries the Brigadier, whirling in. “None! Came on my own initiative! Didn't know I HAD one!”",
+      final: "The Brigadier salutes everyone in turn, forgets, and salutes everyone in turn."
+    },
+    {
+      id: "yarrowmay", name: "Yarrowmay", kind: "wind", title: "the Four O'Clock Wind",
+      any: ["small", "night", "waning", "dawn", "new"], not: [],
+      when: "Goes round in the small hours to see who's awake.",
+      loves: ["hum", "onelamp", "ember"], hates: ["lamps"], honest: true,
+      sign: "Upstairs in the town, one window after another is being gently closed.",
+      sign2: "One lit window in the town goes dark, then another, gently, as if someone had said shh.",
+      taste: "She looks for the house with a single light on. She'll be humming, and she'd like it if somebody were humming back.",
+      near: "She saw every lamp blazing, and took it that you had company. She was glad for you. She went on to the next street.",
+      arrive: ["She comes in the way a nurse does, with her shoes in her hand. “Only me,” says Yarrowmay. “I do the ones who can't sleep.”",
+        "She checks the window, the fire, the back of your neck. She has been doing this street since before it was one. She knows which stairs creak in every house and where the dog is."],
+      ask: "“And what is it tonight?” she asks, sitting on the end of things. “The big one, or lots of little ones?”",
+      choices: [
+        { t: "“Lots of little ones.”", ease: true, r: "“Oh, those,” says Yarrowmay. She has you say them one at a time. As you do she tucks each of them into her apron pocket, where, she says, it'll keep perfectly well till morning." },
+        { t: "“I'm fine, really.”", r: "“Course you are,” she says, and stays anyway, and talks about nothing. You're nearly asleep before you see that she did it on purpose." }],
+      gift: ["blanket", "a blanket on the chair", "There's a blanket over the armchair, blue-grey, the weight of a hand. You don't remember it being put round you."],
+      more: "Someone has mended the corner of the blanket with a different blue. It's the blue of just before it gets light.",
+      again: ["“Him at number four's sleeping through,” Yarrowmay tells you. She's pleased, and a little lonely about it. You make her a cup of something.",
+        "She says that at four o'clock everyone believes they are the only one. “I go past two hundred windows,” she says. “I wish you could all see it.”"],
+      leave: "“No need to write, love,” says Yarrowmay, putting out the lamp for you. “I come past anyway. I'll just try the door.”",
+      uncalled: "“You weren't on my list,” says Yarrowmay, shoes in hand. “You've been sleeping. I just missed you, that's all. Is that allowed?”",
+      final: "Yarrowmay looks round the full, noisy, shining room and puts her shoes on. It's the first time anyone has seen them."
+    },
+
+    /* ------------------------------------------------ ANCESTORS */
+    {
+      id: "sephine", name: "Great-Aunt Sephine", kind: "ancestor", title: "who Corrects",
+      any: ["dusk", "waxing", "night", "clear", "full"], not: [],
+      when: "Calls at a respectable hour: dusk, or evening under a growing Moon.",
+      loves: ["oldsong", "floor", "frame"], hates: ["silly"],
+      sign: "The books on the shelf have put themselves in order.",
+      sign2: "The picture rail has straightened itself. So, before you know it, have you.",
+      taste: "She's drawing on her gloves. She'll expect a clean floor, and a song with all its verses.",
+      near: "Your last letter is back on the mat. One comma has been moved. Beneath it, in pencil: Better. Not tonight, dear. I could hear that tune from the lane.",
+      arrive: ["She's been dead a hundred and six years, and it has done nothing for her posture, which was already perfect. “I received your note,” says Great-Aunt Sephine. She has it with her. She has marked it.",
+        "“‘Come if you like,’” she reads. “If I like what? One finishes a thought, dear.” But she's looking round the room, and her thumb is smoothing the paper."],
+      ask: "“Well?” she says. “Have you nothing to say for your handwriting?”",
+      choices: [
+        { t: "Ask her to show you", ease: true, r: "Her cold, light hand closes over yours, and together you write your name. It looks like you, sitting up straight. “There,” says Sephine. She clears her throat for rather a long time." },
+        { t: "“You came, though.”", r: "There is a silence with a raised eyebrow in it. “I did,” says Great-Aunt Sephine at last. “Impertinent. You get that from my side.”" }],
+      gift: ["pen", "a better pen", "On the table lies a better pen. It won't blot, and it won't be hurried. Your letters go out more quietly with it."],
+      more: "Beside the pen is a slip marked 8/10. You have it for a week before you see that she has underlined the 8.",
+      again: ["She has brought last time's letter. There's only one correction. She taught for forty years and this is how she cries.",
+        "“You may call me Seph,” she says, to the teapot. When you do, she drops a stitch."],
+      leave: "“In future,” says Great-Aunt Sephine at the gate, “you may dispense with the note.” It's the most shocking thing she's ever said, and she walks off quite fast.",
+      uncalled: "“There was no note,” says Great-Aunt Sephine. “I waited for the note. Then it struck me that I was sitting in my hat.”",
+      final: "Great-Aunt Sephine finds nothing to correct. She checks twice."
+    },
+    {
+      id: "tobiah", name: "Uncle Tobiah", kind: "ancestor", title: "who Owed Everyone",
+      any: ["night", "new", "waning", "cloud", "small"], not: [],
+      when: "Slips out when it's dark enough not to be recognised.",
+      loves: ["soup", "onelamp", "wishes"], hates: ["lamps"],
+      sign: "One of your spoons is missing. It has been missing for eighty years, but tonight you notice.",
+      sign2: "Someone is whistling in the lane, and stops at every lamp, and starts again past it.",
+      taste: "He's keeping to the dark side of the road. One low lamp and something in a pot, and he'd risk it.",
+      near: "Someone came by the back way, saw the place lit up like a courtroom, and left a note on the pump: Next week. Definitely. T.",
+      arrive: ["“Is it just you?” says a warm voice from the coal shed. “Nobody named Philip?”",
+        "Uncle Tobiah has the best smile in the family and has been dead since before the bridge. He died owing money to four streets and a choir. He sits where he can see both doors, and accepts soup as if you'd pulled him from the sea."],
+      ask: "“I've been meaning to say,” he says, turning his cup round. “About the spoon.”",
+      choices: [
+        { t: "“What spoon?”", ease: true, r: "He looks at you for a long moment. Then he laughs, and the laugh goes over halfway along, and he has to look at the fire. “You're a good child,” says Uncle Tobiah. “They were all good. That was the trouble with owing them.”" },
+        { t: "Hold out your hand", r: "“Ah,” he says. He pats one pocket, then another. He takes out a fork, a doorknob, somebody's medal. “I'm getting warmer,” says Uncle Tobiah." }],
+      gift: ["spoon", "the missing spoon", "The spoon is back on its nail. It's been polished. It took him eighty years, and he did it all with his sleeve."],
+      more: "There are two spoons on the nail now. One was never yours. INTEREST, says the tag.",
+      again: ["He's paid back a man called Philip. He tells you all about it. Philip had forgotten. They sat on a wall together till morning, and Tobiah has never been so put out in his death.",
+        "Uncle Tobiah teaches you a card game in which everybody owes everybody. You both lose magnificently."],
+      leave: "“Don't write,” says Uncle Tobiah. “I never open them. Force of habit.” He pats your wall, to remember it by. “I'll just turn up. I'm better at that.”",
+      uncalled: "“I haven't come for anything,” says Uncle Tobiah from the doorway. He turns out all his pockets to show you. He looks quite naked without a favour to ask.",
+      final: "Uncle Tobiah has brought something for everyone. Some of it was theirs."
+    },
+    {
+      id: "twins", name: "Adeline and Not Adeline", kind: "ancestor", title: "the Twins",
+      any: ["full", "waxing", "dusk", "day", "warm"], not: [],
+      when: "Out together by day and dusk, or whenever the Moon is making the most of itself.",
+      loves: ["sweet", "lamps", "mark"], hates: ["still", "dark"],
+      sign: "Two sets of footsteps are coming up the road, having an argument about whose idea it was.",
+      sign2: "A skipping rhyme goes by, in two voices. They disagree about the number.",
+      taste: "“They'll have cake,” says one. “They won't,” says the other. “It'll be bright, though.” “It had better.”",
+      near: "“It's too gloomy.” “It's not gloomy, you're gloomy.” “I'm not going in.” “I'm not going in first.” You heard them all the way back to the corner.",
+      arrive: ["“This is Adeline,” says one of the two girls on the step, “and I'm not.”",
+        "They have been nine years old for a hundred and thirty years, and are not tired of it. Adeline curtseys. The other one looks at you hard, to see if you're the sort of person who'll make a thing of it."],
+      ask: "Everyone, always, asks what the other one is called.",
+      choices: [
+        { t: "Don't ask. Pass them both cake", ease: true, r: "Two plates. The same size, exactly; they check. Not Adeline eats hers with her eyes on you. Much later, on the way out, she comes back alone and whispers it in your ear, and you never tell a soul." },
+        { t: "“And what do they call you?”", r: "“Not Adeline,” says Not Adeline. “Were you not listening?” But she takes the bigger slice, so honour is satisfied." }],
+      gift: ["chair", "a second chair", "There's a second chair at the table, pulled out. When you push it in it's out again by morning. Someone is always just about to sit there."],
+      more: "Under the seat of the second chair, two sets of initials have been scratched. One has been scratched out again.",
+      again: ["They want hide-and-seek. You find Adeline in the clock. You don't find the other one until you give up and sit down, and there she is, being the cushion.",
+        "They've had a fight, and will speak only through you. “Tell her she's a turnip.” “Tell her I know.” By nine they're both under the table, thick as thieves."],
+      leave: "“We know the way now,” says Adeline. “So don't write,” says Not Adeline. “It spoils it.”",
+      uncalled: "“We weren't invited,” says Adeline. “So it doesn't count,” says Not Adeline, “so we can stay as late as we want.” You can't fault it.",
+      final: "“This is everybody,” says Adeline. “And I'm—” says her sister, loudly, and tells them all."
+    },
+    {
+      id: "bartle", name: "Bartle", kind: "ancestor", title: "who Built It",
+      any: ["dawn", "day", "cold", "dry", "waning"], not: [],
+      when: "An early man. Dawn, working hours, cold clear mornings.",
+      loves: ["step", "bread", "vane"], hates: ["lamps"],
+      sign: "Someone outside is tapping the walls, gently, and listening after each tap.",
+      sign2: "There are fresh pencil marks on the outside wall, and a very small sum.",
+      taste: "Builder's hands. He'll come up a step that's been looked after, and he has never in his life refused bread.",
+      near: "There's a carpenter's pencil on the gatepost. He'd come to look at the door again, but with every lamp lit he could see how it hangs, and lost his nerve.",
+      arrive: ["He won't come past the door at first. He's looking at the door. “It sticks,” says Bartle. “I know it sticks. I've known since the Friday.”",
+        "He built this house with his own hands, nearly two hundred years ago, and got one thing slightly wrong. He's been lying awake about it ever since, in a manner of speaking."],
+      ask: "“You'll have been cursing me,” he says, “every morning, all of you, all that time.”",
+      choices: [
+        { t: "Show him how you lift and push", ease: true, r: "You show him the knack: a lift, a lean, a bump of the hip. Everyone who's lived here has done it. Bartle watches, then does it himself. Lift, lean, bump. “You've all been dancing with it,” he says, amazed." },
+        { t: "“It isn't so bad.”", r: "“It's an eighth of an inch,” says Bartle, with terrible sadness. He eats four slices of bread and feels a very little better." }],
+      gift: ["door", "a door that opens", "The door swings with one finger. In the morning you go to lift it and nearly fall into the garden. He's oiled the hinge and painted the whole thing green."],
+      more: "Low down on the door frame, where only a child or a kneeling man would see it, is carved: B. Finished.",
+      again: ["Bartle walks you round the house, patting it. He tells you which beam was a ship and which was a church. “This one was a mistake,” he says, fondly, of a beam.",
+        "He's brought his own cushion. He sits against the wall he's proudest of, says nothing at all about it, and hopes you'll ask."],
+      leave: "“You needn't write,” says Bartle. “I know the way. I put it here.”",
+      uncalled: "The door opens without sticking, and Bartle's behind it, looking pleased. “Just checking it,” he says. He has checked it. He sits down anyway.",
+      final: "Bartle stands in the middle of the room with his head back, watching the house hold everyone."
+    },
+    {
+      id: "brack", name: "Nonna Brack", kind: "ancestor", title: "of the Stove",
+      any: ["cold", "rain", "dusk", "night", "cloud", "fog"], not: [],
+      when: "Kitchen weather: cold, wet, or getting dark.",
+      loves: ["soup", "bread", "spoon"], hates: ["sweet"],
+      sign: "The kitchen smells of onions. You haven't started yet.",
+      sign2: "Your kitchen drawer is open. The good knife has been sharpened.",
+      taste: "She's sniffing. She wants something with a crust or something with a ladle in it. If it's cake she'll take it as a remark.",
+      near: "The lid of the pot has been lifted and put back at a slight angle. She has smelt what you were up to, and she'll say no more about it.",
+      arrive: ["“Who taught you to hold a spoon?” says somebody behind you, and takes it away.",
+        "Nonna Brack fed eleven children, a siege, and a travelling band. She hasn't been able to taste a thing since she died, and it hasn't slowed her down. She tries your cooking. She shuts her eyes. You realise you've stopped breathing."],
+      ask: "“Needs something,” says Nonna Brack.",
+      choices: [
+        { t: "“What does it need?”", ease: true, r: "“Company,” she says at once, and sits, and pushes the second bowl towards you. She watches you eat every bit. When you've finished she nods, as though she had tasted that." },
+        { t: "Defend your cooking", r: "“Good,” she says, slapping the table. “Fight me. A cook should fight.” You argue about garlic until the windows steam up. You've rarely been so happy." }],
+      gift: ["pot", "a copper pot", "There's a copper pot on the stove, dented in all the right places. Nothing you make in it is ever quite enough for one."],
+      more: "The pot has a lid now. Scratched inside, where only the soup can read it: more.",
+      again: ["She has brought a recipe. It says: butter, the size of a worry. Flour until it stops complaining. Cook till done. You ask her how long. “Till DONE,” says Nonna Brack.",
+        "“Eat,” she says. So you eat. “Better,” she says, though not about the food."],
+      leave: "“Letters,” says Nonna Brack, with contempt. “When there's a pot on, I come.”",
+      uncalled: "You come in, and she's already at the stove with her back to you. “You're late,” says Nonna Brack. “Wash your hands.”",
+      final: "Nonna Brack comes in through the kitchen with a pot for sixty. There was never any question of how many."
+    },
+    {
+      id: "nobody", name: "The One Nobody Wrote Down", kind: "ancestor", title: "of This House",
+      any: ["new", "small", "fog", "night", "waning", "cloud"], not: [],
+      when: "Comes when it's hard to see: moonless nights, mist, very late.",
+      loves: ["dark", "still", "chair"], hates: ["lamps", "silly"], honest: true,
+      sign: "You laid out one cup. You are almost certain that you laid out one cup.",
+      sign2: "The chair you didn't sit in is warm.",
+      taste: "Somebody would like to sit in a dark room with you, and not be asked about themselves until they're ready.",
+      near: "There was a moment last night when you nearly turned round. They'd only have wanted to sit. It was a bit bright for it.",
+      arrive: ["You've been talking for a while before you notice you're talking to someone. They were here already. They may have been here already for a hundred and fifty years.",
+        "“I'm not in the book,” they say. “The family book. I did look.” They don't sound sad. They sound like someone who's told you the time."],
+      ask: "They are hard to see, and they've noticed that you're trying.",
+      choices: [
+        { t: "“What did you like?”", ease: true, r: "Nobody has ever started there. “Well,” they say. “Plums. That bit of the evening when the swallows change over to bats. Being last up.” You say, me too, about the last one. They seem to get slightly easier to see." },
+        { t: "Offer to write them down", r: "“What would you put?” they ask, interested. You both think about it. The page stays white, but it's a friendlier sort of white." }],
+      gift: ["frame", "an empty frame", "On the wall hangs an empty picture frame. You find you've begun saying good night to it."],
+      more: "There's something in the empty frame, when the light's low. A plum, perhaps. Someone being last up.",
+      again: ["They sit where they sat before. You've taken to leaving that place free. “I noticed,” they say.",
+        "They tell you a story about the house with a gap in it, and you see that the gap is them, that they've been standing in it all along, waving."],
+      leave: "“You don't have to write to me,” they say. “I'm not sure what you'd put on the front.” They're smiling, you think. “I'm generally here.”",
+      uncalled: "You look up, and they're there, and for once you aren't surprised. “I didn't want to bother you,” they say. You tell them it's their house.",
+      final: "You lay the table, and count, and get it right the first time. There's one more than you can see, and you've laid for them."
+    },
+
+    /* ------------------------------------------------ SMALL GODS */
+    {
+      id: "mim", name: "Mim", kind: "god", title: "god of the Last Stair",
+      any: ["night", "small", "new", "dusk", "waning"], not: [],
+      when: "On duty after dark, wherever there are stairs.",
+      loves: ["step", "onelamp", "lantern"], hates: ["dark"],
+      sign: "Going out to the gate, you step down one more step than there is.",
+      sign2: "“Sorry,” says somebody outside, to a flowerpot.",
+      taste: "Somebody small and sorry is sitting on your doorstep, making sure of it. They'd be easier in their mind with one light on.",
+      near: "There's a dent in the grass beside the step, where someone small fell off it in the dark. “My own fault,” says a voice, moving off. “Sorry. My own fault.”",
+      arrive: ["“Mind the—” says a voice, and then there's a thump. “Sorry. That was me. That's generally me.”",
+        "Mim is the god of the stair that isn't there when you thought it was. They're about the size of a loaf, and have a bruise on each knee. They would like it known that they never do it on purpose."],
+      ask: "“People swear at me,” says Mim. “I don't mind. It's nearly praying.”",
+      choices: [
+        { t: "Thank them for all the other stairs", ease: true, r: "Mim goes quite still. All those thousands and thousands of stairs that were exactly where you thought. Nobody's ever mentioned those. “You're welcome,” says Mim, in a very small voice, and then, a bit later, “You're WELCOME.”" },
+        { t: "Offer something for the knees", r: "They sit on the table with a cold cloth on each knee, swinging their feet, telling you about a famous staircase they hope to work on one day." }],
+      gift: ["stair", "one extra stair", "Your front step has become two. The new one is just where your foot had always expected it."],
+      more: "The new stair has worn a little hollow in the middle overnight, as if people had been coming up it for years.",
+      again: ["Mim has brought a friend's ankle to show you. It is a long story. The friend is fine. The friend is, in fact, also Mim.",
+        "Together you go up the stairs and count them, and down the stairs and count them. It's the same number. Mim shakes your hand."],
+      leave: "“You needn't write,” Mim calls back. “I know where all your steps are now.” There's a thump. “Nearly all.”",
+      uncalled: "There is no thump. That's what makes you look up. Mim's standing on the mat, upright, glowing with it. “I didn't fall,” they whisper. “I just came in.”",
+      final: "Mim stands on the bottom stair, calling out “There's one more!” to every guest, and there is, and nobody falls."
+    },
+    {
+      id: "bodkin", name: "Bodkin", kind: "god", title: "god of Lost Buttons",
+      any: ["day", "waning", "dusk", "cloud", "calm", "cold"], not: [],
+      when: "Goes over the ground carefully, in quiet weather and flat light.",
+      loves: ["dust", "sweet", "spoon"], hates: ["floor"],
+      sign: "Under the dresser, something is being counted.",
+      sign2: "A tiny lantern is going along the bottom of the wall, stopping at each crack.",
+      taste: "He searches corners. A corner that's been swept is no use to him at all. He keeps a sweet tooth in one of his waistcoats.",
+      near: "He inspected the skirting boards. Spotless. He made a small sad entry in his notebook, and was gone by nine.",
+      arrive: ["“Don't sweep!” cries somebody under the dresser. “Forgive me. Good evening. But don't.”",
+        "He comes out backwards: a very small gentleman in a great many waistcoats, none of them done up. Bodkin looks after every button that has ever rolled away. He knows each by name. He's holding one now, and you know it. It's off your blue coat."],
+      ask: "“She came to us in March,” Bodkin says, a little huskily. “She's settled in so well.”",
+      choices: [
+        { t: "Let her stay with him", ease: true, r: "He can't speak at first. He bows, and all his waistcoats bow. “She'll want for nothing,” he says. You'll wear the blue coat open, and like it better." },
+        { t: "Ask if you may have her back", r: "“Of course,” says Bodkin. “Naturally. Yes.” He puts her in your palm and closes your fingers over her. He asks if he might write." }],
+      gift: ["buttons", "a jar of buttons", "He has trusted you with a jar of buttons that prefer company. When you walk past, they all slide a little to one side to look."],
+      more: "One of the buttons in the jar has had a smaller button. Bodkin has sent a card.",
+      again: ["Bodkin has a new arrival, brass, off an admiral. It's giving itself airs. You are asked to have a word.",
+        "He sorts, you hold the lamp. By size, by colour, by who was sad when they lost it. That last pile is the one he does by hand."],
+      leave: "“No letters, I beg,” says Bodkin, bowing. “I know this skirting board like the back of my waistcoat.”",
+      uncalled: "“This isn't a professional call,” says Bodkin, from under the dresser. He comes out, and for the first time, all his waistcoats are done up.",
+      final: "Bodkin goes round the room quietly sewing on everyone's missing button. He had them all with him."
+    },
+    {
+      id: "emberly", name: "Emberly", kind: "god", title: "god of Nearly-Out Fires",
+      any: ["cold", "night", "rain", "small", "waning", "fog", "dawn"], not: ["hot"],
+      when: "Late, or cold, or wet: when fires burn low.",
+      loves: ["hum", "bread", "pot"], hates: ["lamps", "silly"],
+      sign: "The ash in the grate has rolled over and pulled itself up to the chin.",
+      sign2: "There's a warm place on the hearth in the shape of someone curled up.",
+      taste: "Somebody's half asleep in the chimney. They'd come down for warm bread, if you kept your voice low.",
+      near: "The coals opened one eye, saw how bright and loud it all was, and shut it.",
+      arrive: ["You bend down to see if the fire's out, and the fire says, “Mm? No.”",
+        "Emberly climbs out onto the hearthrug, wearing the ash like a dressing gown. They have been about to go out since the beginning of the world. “Don't poke me,” they say. “Everyone pokes. I'm not out. I'm just not showing off.”"],
+      ask: "The poker is right there by your hand.",
+      choices: [
+        { t: "Put the poker away and lie down", ease: true, r: "You lie on the rug, nose to nose with a god. This close, the grey isn't grey at all. It goes orange, and dim, and orange, like breathing. “See?” says Emberly. “All night, I can do this.”" },
+        { t: "Add a log", r: "“Oh, a LOG,” says Emberly, with polite dismay, like someone handed a baby. They hold it on their lap all evening and don't quite know what to say to it." }],
+      gift: ["ember", "a coal that won't go out", "There is one coal at the back of the stove that doesn't go out. It doesn't do much else. You find that you check on it, and that it's always there."],
+      more: "The coal has a second coal beside it. They aren't talking. They're just both there.",
+      again: ["Emberly yawns, and you yawn, and Emberly yawns. This goes on for some time. It's what you both came for.",
+        "“People think it's the blaze that matters,” says Emberly into the rug. “But who's still here at breakfast?”"],
+      leave: "“Don't write,” yawns Emberly, going up the chimney. “S'only paper. I'd just eat it.”",
+      uncalled: "“Budge up,” says a voice from the hearthrug. You hadn't lit anything, or asked anyone. Emberly just came in to be warm next to somebody.",
+      final: "Emberly doesn't get up. They lift one corner of the ash, and there's room for everybody."
+    },
+    {
+      id: "fennimoth", name: "Fennimoth", kind: "god", title: "god of Porch Lights",
+      any: ["night", "hot", "full", "calm", "dusk", "warm"], not: [],
+      when: "Warm nights and full Moons. (He has a complicated relationship with the Moon.)",
+      loves: ["lamps", "oldsong", "curtain"], hates: ["dark"],
+      sign: "Something soft keeps walking into the window and apologising to it.",
+      sign2: "There's gold dust on the window glass, and the print of a very large sleeve.",
+      taste: "He's going from house to house, choosing. He'll go to the brightest one, and he'll want music fit for an entrance.",
+      near: "He circled the porch for an hour, looking for the light. He didn't like to say anything. He's gone to the Moon instead, and it won't end well. It never does.",
+      arrive: ["He makes an entrance. Then he goes out and makes a better one. He is furry, magnificent, and mostly sleeves.",
+        "“You lit it for ME,” breathes Fennimoth, both hands on the lamp. He's the god of porch lights, and he has loved every one of them. He's been let down by streetlamps. He won't discuss the Moon."],
+      ask: "“Tell me honestly,” he says, turning so that the light's behind him. “Is this too much?”",
+      choices: [
+        { t: "“It's exactly enough.”", ease: true, r: "He shuts his eyes and dust comes off him like gold. “They always say tone it down,” says Fennimoth. “They say, It's a Tuesday.” He does the turn again for you, slowly, the whole sleeve." },
+        { t: "Gently move him away from the flame", r: "“You're right,” he murmurs, walking back into it. “You're so right.” You move him nine more times. It's rather like dancing." }],
+      gift: ["lantern", "a porch lantern", "A lantern hangs by your door. You didn't light it. It's the kind you can see from the road, and it says that somebody's up."],
+      more: "The lantern by the door has a tiny velvet curtain now. It opens at dusk.",
+      again: ["Fennimoth has been seeing a lighthouse. It's intense, he says, and then it isn't, and then it is. You put a shade on the lamp and let him talk.",
+        "He's in plain brown tonight. “I wondered if you'd still want me,” he says. You move the lamp a little closer to him."],
+      leave: "“Don't write to me,” says Fennimoth, a hand to his brow. “Simply glow.”",
+      uncalled: "Something soft walks into the window. “I wasn't going to come,” says Fennimoth, coming in. “There was a bigger light in town. It didn't know me.”",
+      final: "Fennimoth makes his entrance, and this time everyone claps, so he makes it again."
+    },
+    {
+      id: "gullop", name: "Gullop", kind: "god", title: "god of Frogs after Rain",
+      any: ["rain", "storm", "cloud", "night", "full", "dusk"], not: ["dry"],
+      when: "After rain, before rain, and any damp night when there's an audience.",
+      loves: ["silly", "dark", "water"], hates: ["oldsong"],
+      sign: "One frog has started. It's a very confident frog.",
+      sign2: "Someone in the ditch is saying “From the TOP,” and four hundred voices groan.",
+      taste: "He's warming up in the ditch. He likes a dark hall, a daft tune, and somewhere wet to stand.",
+      near: "He heard you were doing the classics. He took his choir to perform outside the bank.",
+      arrive: ["“GOOD EVENING,” says a voice like a barrel. You look for its owner for some time. He's in your saucer.",
+        "Gullop is the size of a plum and has never been told. He conducts every frog between here and the mountains. “I've brought the basses,” he says. Out in the dark, four hundred throats go off like a sofa being dragged."],
+      ask: "“Now, YOU'LL take the tenor line,” says Gullop, tapping a twig on the saucer.",
+      choices: [
+        { t: "Take the tenor line", ease: true, r: "You croak. You had no idea you had that in you. You're half a beat behind and Gullop's crying openly. “RAW,” he shouts. “UNTAUGHT. LEAVE IT EXACTLY LIKE THAT.”" },
+        { t: "Offer to listen instead", r: "“An AUDIENCE,” says Gullop, and does all nine movements, facing you. Afterwards you clap until he's safely down off the sugar bowl." }],
+      gift: ["frog", "a frog by the step", "There's a frog living by your front step. Every evening he gives one note. It's the right one."],
+      more: "The frog by the step has a pupil. They're working on the pause.",
+      again: ["There has been a split in the choir. The tree frogs want solos. Gullop stands on a matchbox and makes you be the tree frogs while he practises being firm.",
+        "“I was a tadpole once,” Gullop tells you, very low. “One doesn't say.” You pour him a thimbleful, and don't say."],
+      leave: "“NO NEED TO BOOK ME AGAIN,” booms Gullop from the ditch. “I KNOW THE HALL.”",
+      uncalled: "“I am NOT PERFORMING TONIGHT,” booms Gullop, climbing up into the saucer. “I've come to SIT.” He sits. It's very loud sitting.",
+      final: "Gullop brings all four hundred of them. They've learned something quiet, for the occasion. It is nearly quiet."
+    },
+    {
+      id: "tenpenny", name: "Tenpenny", kind: "god", title: "god of the Unfinished",
+      any: ["dusk", "small", "waning", "waxing", "cloud", "day", "warm", "mild"], not: [],
+      when: "Most evenings, more or less. She's generally on the way to somewhere else.",
+      loves: ["idle", "dust", "rack"], hates: ["floor"], honest: true,
+      sign: "Someone has begun whitewashing your gate, and stopped.",
+      sign2: "There's half a hopscotch chalked on the road. It goes as far as five.",
+      taste: "She can't bear a finished house. If you ran out of evening before you ran out of jobs, she'd feel at home. Leave an hour alone for her.",
+      near: "Half a knock. You waited for the other half. She'd seen how thoroughly everything was done, and felt she would only be in the",
+      arrive: ["“I won't stop,” says the woman on your step, taking off one glove. She's wearing three quarters of a hat.",
+        "Tenpenny's the god of whatever you haven't finished: the scarf, the letter, the third chapter. She carries them all in a bag with one handle. “They're not failures,” she says. “People will say failures. They're just still going.”"],
+      ask: "She looks at you kindly. “Got anything for the bag?”",
+      choices: [
+        { t: "Give her one of yours", ease: true, r: "You know at once which one. You'd have said it had been on your mind for years, though really it had been on your back. She puts it in between a boat and a symphony. “You can visit,” says Tenpenny." },
+        { t: "“I'll finish it. I will.”", r: "“You might!” she says, with no edge to it at all. She writes your name on a label, and gets as far as the second letter." }],
+      gift: ["clock", "a clock with an hour to spare", "There's a clock on the wall with thirteen hours on it. “The extra one's yours,” says the note. “Don't do anything usef”"],
+      more: "The clock has lost its minute hand. You find that you don't miss it.",
+      again: ["Tenpenny has brought you half a cake. She doesn't say who had the other half. There wasn't another half. That's how it was baked.",
+        "She's knitting something. “What is it?” you ask. “So far?” says Tenpenny, holding it up with great affection."],
+      leave: "“You needn't write,” says Tenpenny. “Or start to, if you like, and leave it. I'd come to that like a”",
+      uncalled: "“I was on my way somewhere,” says Tenpenny, sitting down. She thinks. “Oh,” she says. “It was here.”",
+      final: "Tenpenny gets all the way through the door, takes off both gloves, and stays to the end."
+    },
+
+    /* ------------------------------------------------ THE ONE WHO COMES WHEN IT'S LOUD */
+    {
+      id: "averill", name: "Averill Stamp", kind: "god", title: "god of Undelivered Letters",
+      special: "loud", any: [], not: [],
+      when: "Not a matter of weather. She comes when a house has written too much.",
+      loves: [], hates: [], honest: true,
+      sign: "", taste: "", near: "",
+      arrive: ["The knock is official. On the step stands a small, square god in a postal cap, with a sack over her shoulder. It's your sack. All of it is in your handwriting.",
+        "“Averill Stamp. Undelivered,” she says, wiping her feet. “You're not in trouble, love. They never think that, but I always say. May I put these down?”"],
+      ask: "It makes a considerable heap. She waits, in no hurry, with her cap in her hands.",
+      choices: [
+        { t: "Read them through with her", ease: true, r: "You sit on the floor and read them together. Most of them say please. After a while they stop sounding like begging and start sounding like someone you'd like to look after. “There,” says Averill. “That's who they were addressed to, mostly.”" },
+        { t: "“Did nobody get them?”", r: "“They heard you, love,” says Averill. “Every one of them. It's hard to walk up to a house that's shouting, that's all, however nice the shouting is.”" }],
+      gift: ["rack", "a letter rack", "Averill has put up a letter rack by the door, and filed the lot. The house is so quiet you can hear the paper settling."],
+      more: "Averill has put a small brass plate on the letter rack. NO REPLY NECESSARY.",
+      again: ["“Bit of a week?” says Averill, sack on shoulder. She's brought biscuits this time. You sort by lamplight and don't talk about it, and then you do.",
+        "She files the last one and dusts her hands. “You know they come easier when you don't,” she says. “I'm not telling you off. I'm in the trade, I'd be out of work.”"],
+      uncalled: "", final: "Averill Stamp comes with an empty sack, just to show you."
+    }
+  ];
+
+  /* Two old guests who turn up together, uncalled */
+  var DUETS = [
+    { a: "ombrel", b: "skitter", text: "Skitter has come with Ombrel, or rather she has come and gone and come again eleven times while Ombrel was arriving. “He's my GRANDFATHER,” she says. “I'm going to be HIM.” Ombrel looks at her for a long time. “No hurry,” he says." },
+    { a: "berrin", b: "brigadier", text: "Aunt Berrin arrives to find the Brigadier drilling the dust in your hall. Neither gives an inch. By nine she has him folding napkins. “IN THIRDS, MADAM?” “In thirds,” says Aunt Berrin, and there is, if you know her, a smile." },
+    { a: "tobiah", b: "vasha", text: "Uncle Tobiah sees who's in the good chair and tries to leave by the window. “Eighty years,” says Vasha. “A bridge toll. Tuppence.” He goes through every pocket. He has it. He's always had it. She makes him keep it, so that he'll have to come again." },
+    { a: "bodkin", b: "pell", text: "“You,” says Bodkin. “ME?” says Pell. It seems a good third of the lost buttons were Pell's doing. There's a chilly pause. Then Pell turns out his sleeves onto the table, all of it, a whole summer's worth, and Bodkin has to sit down." },
+    { a: "sephine", b: "gullop", text: "“That creature is flat,” says Great-Aunt Sephine. “I'm a BASS, madam,” says Gullop. She raises one gloved finger and gives him the note. He takes it. The window hums. They go through eleven hymns, and she calls him Mr. Gullop." },
+    { a: "brack", b: "corrow", text: "Nonna Brack puts a bowl in front of Corrow without asking. Corrow tastes it and goes quiet. “Fish,” they say. “I had a sailor, once,” says Nonna Brack, scrubbing something that was clean. “You remember what they like.”" },
+    { a: "fennimoth", b: "emberly", text: "Fennimoth has seen Emberly. “You're so RESTRAINED,” he whispers. Emberly opens one eye. All evening he sits beside that small red glow, not walking into it once. “It doesn't push you away,” he tells you, wondering, at the door." },
+    { a: "undermarrow", b: "hessel", text: "“I believe I have something of yours,” says the Undermarrow to Hessel. It's his water. It went down through the sand years ago and they've been looking after it. Hessel can't say anything. “It speaks of you constantly,” the Undermarrow says." },
+    { a: "twins", b: "bartle", text: "The twins show Bartle the place under the stairs where they used to hide. “I never built a place there,” Bartle says. They all crowd in to look. It's bigger than it should be, and there are cushions. “Well, SOMEBODY did,” says Not Adeline." },
+    { a: "mim", b: "undermarrow", text: "Mim steps off the bottom stair, misses, and does not hit the floor. The Undermarrow has come up under them, cool and dark, like a hand. “I've been meaning to say,” says the Undermarrow. “I've caught quite a few of yours.”" },
+    { a: "lull", b: "yarrowmay", text: "Lull and Yarrowmay sit on either side of you. One of them isn't talking and the other is humming under her breath, and between the two of them you go to sleep in your own chair, and are not woken." },
+    { a: "tenpenny", b: "nobody", text: "Tenpenny looks straight at the One Nobody Wrote Down and holds open her bag. “I've got the page here,” she says. “Someone started it. It says There was also, and stops.” They read it together, over and over. There was also. There was also." }
+  ];
+
+  root.IG = root.IG || {};
+  root.IG.GUESTS = GUESTS;
+  root.IG.DUETS = DUETS;
+  root.IG.byId = {};
+  GUESTS.forEach(function (g) { root.IG.byId[g.id] = g; });
+  if (typeof module !== "undefined") module.exports = root.IG;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* What the house says. */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {};
+
+  IG.TASKS = [
+    { id: "sweep", label: "Sweep", options: [
+      { tag: "floor", label: "The floor", hint: "corners and all" },
+      { tag: "step", label: "The front step", hint: "and the path to the gate" }] },
+    { id: "light", label: "Lamps", options: [
+      { tag: "onelamp", label: "One lamp", hint: "low, on the table" },
+      { tag: "lamps", label: "Every lamp", hint: "you'll see it from the road" }] },
+    { id: "cook", label: "Cook", options: [
+      { tag: "soup", label: "Soup", hint: "whatever there is" },
+      { tag: "bread", label: "Bread", hint: "you can smell it from the gate" },
+      { tag: "sweet", label: "Something sweet", hint: "with too much sugar" }] },
+    { id: "sing", label: "Sing", options: [
+      { tag: "oldsong", label: "An old song", hint: "all the verses" },
+      { tag: "silly", label: "A silly one", hint: "a bit loud" },
+      { tag: "hum", label: "Just hum", hint: "no words" }] },
+    { id: "sit", label: "Sit", options: [
+      { tag: "window", label: "By the window", hint: "and notice who's about" },
+      { tag: "hearth", label: "By the stove", hint: "and let the house settle" }] }
+  ];
+
+  IG.DID = {
+    floor: ["You sweep the floor, and then the bit you always pretend not to see.", "You sweep. The dust goes out of the door in a line, like people leaving a theatre.", "You sweep the corners. One spider is asked to move, and moves, and moves back.",
+      "The broom knows the way by now. You more or less go along with it."],
+    step: ["You sweep the step, then the path, then a little of the road, to be friendly.", "You sweep the step. It's a small thing, a clean step. It says that somebody thought of your feet.", "You sweep as far as the gate and stand there a minute with the broom."],
+    onelamp: ["You light one lamp and turn it low. The room comes in close around it.", "One lamp. The corners stay where they are.", "You light the small lamp. It makes a circle about the size of two people."],
+    lamps: ["You light every lamp there is. From the road the house must look like a party, or a ship.", "You go round with the taper until you've run out of dark.", "Every lamp. The windows lay long yellow mats out on the grass."],
+    soup: ["You make soup. It starts as an onion and gets ideas.", "You put on a soup and let it think.", "Soup. You taste it, and add something, and taste it, and take the credit."],
+    bread: ["You bake. The house smells the way houses smell in stories.", "You knead until your shoulders come down. Then you bake what's left.", "The loaf comes out lopsided and very pleased with itself."],
+    sweet: ["You bake something with far too much sugar in it, and then sugar the top.", "You make small cakes. There were twelve. There are eleven.", "Something sticky is cooling on the sill. You've licked the spoon, and the other spoon."],
+    oldsong: ["You sing an old one, all the verses, even the one about the sheep.", "You sing the slow song. You don't know who taught you. Somebody did.", "You sing it through. The last line is lower than you remember, or you are."],
+    silly: ["You sing the one about the bishop and the wheelbarrow. You do the actions.", "You sing something ridiculous at the top of your voice. The saucepans join in.", "You make up a song about the kettle. It has a surprising second act."],
+    hum: ["You hum. It isn't any tune. It's just where your breath was going anyway.", "You hum while you put things straight, and forget that you're humming.", "A low hum, mostly in the ribs. The table picks it up."],
+    window: ["You sit by the window and let your eyes get used to it.", "You sit at the window with your hands in your lap, not waiting. Just facing that way.", "You sit and look out until you've stopped looking for anything.", "You put your forehead on the glass. It's cool, and there's a road on the other side of it.", "You sit by the window. For a while there's only you in it. Then you get out of the way.", "You breathe on the pane, draw a small house, and look out through the door of it."],
+    hearth: ["You sit by the stove. After a while the house stops ticking, and so do you.", "You sit down. You'd got as far as standing up again when you noticed, and sat.", "You sit still. It's harder than sweeping. Then it isn't.", "You sit by the stove and listen to the walls come down off their toes.", "You do nothing, by the stove, for an hour. You do it quite well."]
+  };
+
+  IG.ABOUT = {
+    floor: "The floor is swept, even the corners.",
+    step: "The step is clean, and the gate's not locked.",
+    onelamp: "There's one lamp lit.",
+    lamps: "All the lamps are lit. You can't miss it.",
+    soup: "There is soup, and too much of it.",
+    bread: "There's bread, just out.",
+    sweet: "There's something sweet. I may have overdone it.",
+    oldsong: "I've been singing the old song. I could use a second voice.",
+    silly: "There will be singing. I can't promise it'll be good.",
+    hum: "It's only me here, humming.",
+    still: "It's quiet here. We needn't talk.",
+    dust: "I haven't swept. I hope you don't mind.",
+    dark: "I haven't lit the lamps. It's nice like this.",
+    idle: "I haven't got everything done.",
+    honest: "I'm on my own tonight, and I'd like some company."
+  };
+
+  IG.CLOSE = [
+    { id: "open", text: "Come if you like.", cost: 2, hint: "a quiet letter" },
+    { id: "glad", text: "I'd be so glad to see you.", cost: 3, hint: "a warmer one, and it carries further" },
+    { id: "please", text: "Please. It has to be tonight.", cost: 5, hint: "the whole street will hear this one" }
+  ];
+
+  IG.TO = [
+    { id: "any", label: "Whoever's passing" }, { id: "river", label: "The rivers" }, { id: "wind", label: "The winds" },
+    { id: "ancestor", label: "The ancestors" }, { id: "god", label: "The small gods" }];
+
+  IG.OPENERS = [
+    "You keep a house at the edge of a town. Past your gate the road gives up and becomes grass. It's evening, and there are a few hours to get ready.",
+    "Evening again. The house looks at you, and you look at the house.",
+    "The light's going. You put the kettle on before you've decided whether you want any.",
+    "Down in the town the lamps come on in no particular order.",
+    "You find one shoe under the table and don't enquire.",
+    "The road's empty in both directions. It generally is, just before it isn't.",
+    "The house creaks once, all over, like someone sitting down.",
+    "You've got a few hours, and a broom, and nowhere to be.",
+    "Someone in the town is practising the trumpet. They're getting better, or you are.",
+    "The hills have gone the colour of a plum.",
+    "A hadeda goes over, complaining about something that happened years ago.",
+    "You wind up the evening, more or less, and let it go.",
+    "There's a warm patch on the wall where the sun was. You put your hand on it.",
+    "The grass beyond the gate moves, and then thinks better of it.",
+    "You open the door for a while, just to let the two sides look at each other.",
+    "You had a plan for tonight. It was a good plan. You'll remember it in the bath.",
+    "First star, or a lamp on the hill. You wish on it either way."
+  ];
+
+  /* what the guests left, getting on with things */
+  IG.HOUSE = {
+    water: "The basin's full to the brim and perfectly still. It's looking at the ceiling with great contentment.",
+    pebbles: "The pebbles on the sill have changed places again. The grey one's been promoted.",
+    cool: "A cool breath comes up through the boards. The milk will be good for days.",
+    wishes: "The jar of wishes is glinting. One of them, you think, has more or less come true.",
+    sand: "There's a paw print in the sand on the threshold, and beside it, your own.",
+    mark: "You stand against the blue line on the wall to see how tall you are. As tall as a promise, near enough.",
+    chime: "The keys under the eaves turn over in their sleep.",
+    curtain: "The new curtain breathes in, and out. You notice you're keeping time with it.",
+    salt: "You put your ear to the dish of salt. High tide.",
+    hush: "You tap the jar of hush. It doesn't make a sound, but it does it beautifully.",
+    vane: "The weathercock has been pointing at the same cloud all afternoon. He's very taken with it.",
+    blanket: "Someone's folded the blanket on the chair. It might have been you.",
+    pen: "The better pen is lying very straight, next to the paper, not saying anything.",
+    spoon: "You stir your tea with the spoon that came home.",
+    chair: "The second chair has been pulled out again. You say, well, sit down then, and feel better.",
+    door: "You open the door, and shut it, and open it, for no reason except how well it goes.",
+    pot: "The copper pot's too big for one. You've stopped noticing that it's a hint.",
+    frame: "You say good evening to the empty frame. It's less empty from the side.",
+    stair: "You come up the front step without looking. It's there. They both are.",
+    buttons: "All the buttons slide to the near side of the jar as you come in.",
+    ember: "The coal at the back of the stove is still going. You didn't doubt it. You did check.",
+    lantern: "The lantern by the door came on by itself, a little early, in case.",
+    frog: "The frog by the step has given his note. It's evening, then.",
+    clock: "The clock says thirteen. You take it at its word.",
+    rack: "The letters in the rack are all asleep, with their corners tucked in."
+  };
+
+  IG.SENT = ["You put the letter under a stone on the gatepost, where the evening can get at it.", "You hold the letter out of the window until something takes it.", "You read the letter aloud at the gate, once, and fold it up.", "You float the letter in the ditch. It goes the right way, or at least it goes.",
+    "You leave the letter on the wall. When you look again there's only the wall.", "You fold the letter into a boat, then into a bird, then just in half, and post it under the hedge.", "You give the letter to the road. It seems the right one to ask.", "You let go of the letter at the top of the path. It walks the first bit."];
+  IG.KEPT = ["You leave the pen where it is. The door's on the latch.", "No letter. You leave the page as white as you found it.", "You don't write. You push the door to, not quite shut.", "You get as far as the drawer with the paper in it, and find you're only looking for string.", "No letter tonight. The house gives a small creak, like someone loosening a belt.", "You let the pen lie. It rolls a little, and settles.", "You put the paper away. It's surprising how much table there is."];
+  IG.WAITING = ["The kettle ticks. The road is grey, then blue, then only a sound.", "It gets properly dark. You move the cup an inch to the left.", "A moth. A dog, a long way off. The hour goes round.", "It's mostly just sitting with your face towards the door.", "You straighten a thing that was straight. The fire says something to itself.", "One lamp after another goes on in the town, and one after another goes off.", "You try the chair from the other side. It's a different room from there.", "Somewhere a gate shuts. It isn't yours. It's a nice sound all the same.", "You think about nothing, and then about cheese, and then about nothing.", "The grass outside lies down, and gets up again."];
+
+  /* spoken once each, when they first matter */
+  IG.HINTS = {
+    echo: "The house has begun to echo a little. It does that when letters go out night after night. A night with the pen left alone would settle it.",
+    loud: "The house is so full of your own voice that you have to raise it to think. Nobody could find the door through this. It'll pass, if you let it.",
+    unknown: "Nobody out there knows about the house yet. It might be worth writing to someone, just so that they've heard.",
+    way: "Someone knows the way to your door now. One quiet evening you could try leaving the pen where it is.",
+    same: "You know this evening by heart. So do the people who come for it. Somebody else might come for a different one.",
+    near: "It's odd how often there's somebody on the road these days. You've hardly been writing."
+  };
+
+  /* Nights with no guest. The first eight belong to the cat. */
+  IG.CAT = [
+    "Nobody came. That happens to good houses. When you went to shut the gate there was a cat on the wall across the road, not looking at you.",
+    "No one tonight. The cat was on your side of the road this time. It still wasn't looking at you, but from a good deal closer.",
+    "Nobody came. The cat was on the gatepost. You said good evening. It shut one eye, which from a cat is a speech.",
+    "No guests. You left the door open a hand's width and pretended to read. When you turned the page there was a cat on the step, pretending to be a cat on somebody else's step.",
+    "Nobody knocked. The cat came in as far as the mat. It looked at the table, the stove and you, in that order, and went out again. You believe you've been inspected.",
+    "Nobody came. Well. The cat came, and lay down on the rug with its back to you. You didn't call it. You'd like that noted.",
+    "No guests tonight. The cat had your chair. You sat on the floor and the two of you watched the stove. It was a good programme.",
+    "Nobody came, and it took you until bedtime to notice, because there was a cat asleep on your feet and you couldn't get up."
+  ];
+  IG.QUIET = [
+    "Nobody came. You ate by yourself, at the table, off a proper plate.",
+    "No one tonight. You read forty pages, and dreamed the rest.",
+    "Nobody came. The house didn't seem to mind. It had you in it.",
+    "No guests. The cat brought you a leaf. It was a very good leaf, and you said so.",
+    "Nobody knocked. You mended the thing you'd been walking around since the winter.",
+    "No one came. It rained somewhere else, and you listened to it.",
+    "Nobody tonight. You danced a bit, in the kitchen, badly, and nobody saw, and that was the good part.",
+    "No guests. You went to bed early with the window open, and the night came in and sat on the end of it.",
+    "Nobody came, so the evening was all yours. You used every bit of it on nothing.",
+    "No one tonight. You laid the second cup anyway, and in the morning you washed it anyway."
+  ];
+  IG.AFTERPASS = ["They'll know the way another time.", "It isn't a no. It's a not tonight.", "You left the lamp a little longer than you needed to, in case.", "You weren't wrong to ask.", "Somebody came as far as the gate. That's most of the way.", "The kettle was hot, so you had the tea."];
+  IG.LOUDPASS = {
+    river: ["Somebody wet came right up to the gate, and stood listening to all the letters still ringing in the walls, and flowed on.", "There's a damp curve in the road where somebody turned aside. All those letters were still talking at once.", "Someone was coming up through the grass. The house called out to them, and called out again, and they lost their thread and went home."],
+    wind: ["Somebody blew up the path, met the noise of the house coming the other way, and went round.", "Someone tried to get a word in at the window. The house was still reading its letters out.", "The hedge leaned towards you, and then away. There wasn't room on the path for a wind and all that asking."],
+    ancestor: ["Someone old-fashioned stood at the gate with their hat in their hand. They couldn't make themselves heard over the house.", "Somebody coughed, politely, in the lane. They were waiting for the house to finish speaking. It didn't.", "Someone who used to live here came to the gate. They said they remembered it quieter, and that they'd look in another time."],
+    god: ["Someone small knocked. You found the marks low down on the door. With the house ringing like that you hadn't heard.", "There's a tiny pair of footprints on the path, with a tiny pair of hands pressed over where the ears would be.", "Somebody little got as far as the mat. It's hard to be small in a loud house. They've left a crumb, to say no hard feelings."]
+  };
+  IG.MORNING = ["Morning. The chairs are still warm.", "Morning. There's one more cup to wash than usual.", "In the morning the room is a little bigger, or it only feels as if it is.", "Morning comes in without knocking, as it always has.", "In the morning you find you've slept."];
+  IG.MORNINGEMPTY = ["Morning. The house is still here, and so are you.", "Morning. The step's dry and the light is good.", "In the morning everything's where you left it, which is a kind of company.", "Morning. A bird's going on about something.", "Morning, and a clean page, which you leave clean."];
+
+  IG.NOISE = ["hushed", "hushed", "quiet", "quiet", "murmuring", "humming", "humming", "noisy", "ringing", "ringing", "ringing"];
+  IG.KINDS = { river: "Rivers", wind: "Winds", ancestor: "Ancestors", god: "Small gods" };
+
+  IG.FINALE = {
+    dusk: "There's something about the road this evening. It's lying very straight, like a cloth that's been laid.",
+    pages: [
+      ["You sit down to write. You've got as far as the word To.", "You stop. You try to think who. You find that you aren't lonely, particularly. You were only going to write because it's what you do.", "You put the pen down."],
+      ["There's a knock at the door."]
+    ],
+    river: "The rivers come first, because it's downhill.",
+    wind: "Then every door in the house opens, and it's the winds.",
+    ancestor: "The ancestors were here already, it turns out. They've only been waiting for the chairs.",
+    god: "And the small gods, about your ankles, all talking.",
+    close: [
+      "You didn't call a single one of them.",
+      "The house is as full as it can hold, and it's quiet. It's the quiet you get underneath a lot of people being happy. Someone's found the bread. Someone's humming, and someone else has the tune.",
+      "The cup you're holding is warm. You can't think who gave it to you. You go and stand by the door, not to watch for anyone. It's just a nice place to stand.",
+      "There's a cat in your chair. Nobody called that, either."
+    ],
+    end: "The page is still on the table. To, it says. In the morning you'll fold it up and put it under the short leg."
+  };
+  if (typeof module !== "undefined") module.exports = IG;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* The real hour, Moon and weather over Pretoria East, wherever the player happens to be. */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {};
+  var LAT = -25.8, LON = 28.3, D = Math.PI / 180;
+  function mod(a, n) { return ((a % n) + n) % n; }
+
+  /* Sun-to-Moon angle in degrees: 0 new, 90 first quarter, 180 full, 270 last quarter.
+     Main terms of the standard lunar series; good to a fraction of a degree. */
+  function moonAngle(date) {
+    var T = (date.getTime() / 86400000 + 2440587.5 - 2451545.0) / 36525;
+    var L = 218.3164477 + 481267.88123421 * T, Dm = 297.8501921 + 445267.1114034 * T,
+      M = 357.5291092 + 35999.0502909 * T, Mp = 134.9633964 + 477198.8675055 * T,
+      F = 93.272095 + 483202.0175233 * T, s = function (x) { return Math.sin(x * D); };
+    var moon = L + 6.288774 * s(Mp) + 1.274027 * s(2 * Dm - Mp) + 0.658314 * s(2 * Dm) + 0.213618 * s(2 * Mp)
+      - 0.185116 * s(M) - 0.114332 * s(2 * F) + 0.058793 * s(2 * Dm - 2 * Mp) + 0.057066 * s(2 * Dm - M - Mp)
+      + 0.053322 * s(2 * Dm + Mp) + 0.045758 * s(2 * Dm - M) - 0.040923 * s(M - Mp) - 0.03472 * s(Dm) - 0.030383 * s(M + Mp);
+    var sun = 280.46646 + 36000.76983 * T + (1.914602 - 0.004817 * T) * s(M) + 0.019993 * s(2 * M);
+    return mod(moon - sun, 360);
+  }
+  function moonOf(date) {
+    var a = moonAngle(date), tag, name;
+    if (a < 15 || a > 345) { tag = "new"; name = "new Moon"; }
+    else if (a < 80) { tag = "waxing"; name = "young crescent Moon"; }
+    else if (a < 100) { tag = "waxing"; name = "first-quarter Moon"; }
+    else if (a < 165) { tag = "waxing"; name = "growing Moon"; }
+    else if (a <= 195) { tag = "full"; name = "full Moon"; }
+    else if (a < 260) { tag = "waning"; name = "waning Moon"; }
+    else if (a < 280) { tag = "waning"; name = "last-quarter Moon"; }
+    else { tag = "waning"; name = "old crescent Moon"; }
+    return { angle: a, tag: tag, name: name, lit: (1 - Math.cos(a * D)) / 2 };
+  }
+
+  /* Pretoria is two hours ahead of UTC all year round. */
+  function hourOf(date) {
+    var p = new Date(date.getTime() + 7200000), h = p.getUTCHours() + p.getUTCMinutes() / 60;
+    var part = h < 4.5 ? "small" : h < 7 ? "dawn" : h < 17 ? "day" : h < 20 ? "dusk" : "night";
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    return { h: h, part: part, clock: two(p.getUTCHours()) + ":" + two(p.getUTCMinutes()) };
+  }
+
+  function weatherOf(c) {
+    var tags = [], code = c.weather_code, t = c.temperature_2m, w = c.wind_speed_10m, g = c.wind_gusts_10m, words;
+    var storm = code >= 95, rain = !storm && ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)), fog = code === 45 || code === 48;
+    if (storm) { tags.push("storm", "rain"); words = "a thunderstorm"; }
+    else if (rain) { tags.push("rain", "cloud"); words = code <= 57 ? "drizzle" : code === 65 || code === 82 ? "heavy rain" : "rain"; }
+    else if (fog) { tags.push("fog", "cloud"); words = "mist"; }
+    else if (c.cloud_cover > 65) { tags.push("cloud"); words = "cloud"; }
+    else if (c.cloud_cover > 25) { words = "a few clouds"; }
+    else { tags.push("clear"); words = "a clear sky"; }
+    if (w >= 18 || g >= 38) { tags.push("wind"); words += ", wind"; }
+    else if (w < 7) { tags.push("calm"); words += ", still air"; }
+    if (t >= 28) tags.push("hot", "warm"); else if (t >= 20) tags.push("warm"); else if (t > 11) tags.push("mild"); else tags.push("cold");
+    if (c.relative_humidity_2m < 38 && !rain && !storm) tags.push("dry");
+    return { tags: tags, words: words, temp: Math.round(t) };
+  }
+
+  /* For testing only: index.html?sky=night,full,storm,hot */
+  function forced() {
+    var m = root.location && /[?&]sky=([a-z,]+)/.exec(root.location.search);
+    return m ? m[1].split(",") : null;
+  }
+  function make(date, weather) {
+    var hour = hourOf(date), moon = moonOf(date), f = forced();
+    if (f) {
+      f.forEach(function (t) {
+        if (["small", "dawn", "day", "dusk", "night"].indexOf(t) >= 0) hour = { h: 0, part: t, clock: "test" };
+        if (["new", "waxing", "full", "waning"].indexOf(t) >= 0) {
+          var a = { "new": 2, waxing: 60, full: 180, waning: 290 }[t];
+          moon = { angle: a, tag: t, name: t + " Moon", lit: (1 - Math.cos(a * D)) / 2 };
+        }
+      });
+      var wt = f.filter(function (t) { return ["clear", "cloud", "rain", "storm", "wind", "calm", "hot", "warm", "mild", "cold", "fog", "dry"].indexOf(t) >= 0; });
+      weather = { tags: wt, words: wt.join(", ") || "no weather to speak of", temp: 18 };
+    }
+    return { part: hour.part, clock: hour.clock, moon: moon, weather: weather, tags: [hour.part, moon.tag].concat(weather ? weather.tags : []) };
+  }
+
+  var last = null, lastAt = 0;
+  /* Always resolves. If the weather can't be reached, weather is null and the game says so. */
+  function read() {
+    var now = new Date();
+    if (forced() || !root.fetch) return Promise.resolve(make(now, null));
+    if (last && now - lastAt < 600000) return Promise.resolve(make(now, last));
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+      "&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m";
+    var give = new Promise(function (ok) { setTimeout(function () { ok(null); }, 3000); });
+    var ask = root.fetch(url, { referrerPolicy: "no-referrer" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.current) return null;
+        last = weatherOf(j.current); lastAt = Date.now(); return last;
+      }).catch(function () { return null; });
+    return Promise.race([ask, give]).then(function (w) { return make(now, w || (now - lastAt < 3 * 3600000 ? last : null)); });
+  }
+  IG.sky = { read: read, make: make, moonOf: moonOf, hourOf: hourOf, weatherOf: weatherOf, moonAngle: moonAngle };
+  if (typeof module !== "undefined") module.exports = IG;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* The rules. No drawing here, so the whole game can be played by a script (see tests/). */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {};
+  var R = IG.RULES = { about: 7, need: 3.8, needUncalled: 1.6, knows: 2, quiet: 3, meet: 8, uncalled: 4, hours: 3 };
+
+  function rnd(s) { // small seeded generator, kept inside the save
+    s.rng = (s.rng + 0x6D2B79F5) | 0;
+    var t = Math.imul(s.rng ^ (s.rng >>> 15), 1 | s.rng);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  function has(a, x) { return a.indexOf(x) >= 0; }
+  /* pick from a list without repeating until all have been used */
+  function deal(s, key, list) {
+    var bag = s.bags[key];
+    if (!bag || !bag.length) { bag = list.map(function (_, i) { return i; }); if (bag.length > 1 && s.lastDealt[key] != null) bag.splice(bag.indexOf(s.lastDealt[key]), 1); }
+    var i = bag.splice(Math.floor(rnd(s) * bag.length), 1)[0];
+    s.bags[key] = bag; s.lastDealt[key] = i;
+    return list[i];
+  }
+  function newGame(seed) {
+    return { v: 1, rng: seed | 0, night: 0, phase: "title", noise: 0, hoursLeft: 0, done: [], log: [], about: [], signs: [], heard: [],
+      guests: {}, gifts: {}, learned: {}, letters: 0, empties: 0, cat: 0, uncalledNights: 0, duets: [], hinted: {}, bags: {}, lastDealt: {},
+      result: null, ended: false, running: 0 };
+  }
+  function g(s, id) { return s.guests[id] || { visits: 0, trust: 0, uncalled: 0, last: -9 }; }
+  function met(s) { return Object.keys(s.guests).filter(function (id) { return s.guests[id].visits > 0; }); }
+  function eligible(sky) {
+    return IG.GUESTS.filter(function (x) {
+      return !x.special && x.any.some(function (t) { return has(sky.tags, t); }) && !x.not.some(function (t) { return has(sky.tags, t); });
+    });
+  }
+  /* a hint is given when it first matters, and again only after a good while */
+  function hint(s, k) { if (s.hinted[k] && s.night - s.hinted[k] < 9) return null; s.hinted[k] = s.night; return IG.HINTS[k]; }
+
+  function beginNight(s, sky) {
+    s.night++; s.phase = "prepare"; s.done = []; s.log = []; s.heard = []; s.result = null; s.letter = null;
+    s.hoursLeft = R.hours + (s.gifts.clock ? 1 : 0);
+    s.finale = !s.ended && met(s).length >= R.meet && s.uncalledNights >= R.uncalled && s.noise <= 4;
+    var pool = eligible(sky).map(function (x) {
+      var m = g(s, x.id), w = x.any.filter(function (t) { return has(sky.tags, t); }).length + 0.2;
+      if (!m.visits) w *= 1.7;
+      if (s.night - m.last <= 2) w *= 0.15;
+      return { id: x.id, k: Math.pow(rnd(s), 1 / w) };
+    }).sort(function (a, b) { return b.k - a.k; }).slice(0, R.about);
+    s.about = pool.map(function (p) { return p.id; });
+    var fresh = s.about.filter(function (id) { return !g(s, id).visits; });
+    /* prefer people you haven't noticed so often */
+    s.signs = fresh.map(function (id, i) { return { id: id, k: ((s.learned[id] || {}).seen || 0) + i * 0.4 }; })
+      .sort(function (a, b) { return a.k - b.k; }).slice(0, 3).map(function (o) { return o.id; });
+    s.signs.forEach(function (id) { var L = s.learned[id] = s.learned[id] || { sign: true, tags: [] }; L.seen = (L.seen || 0) + 1; });
+    /* the things guests left speak up in turn, starting with those that haven't yet */
+    s.spoke = s.spoke || {};
+    var least = Math.min.apply(null, Object.keys(s.gifts).map(function (k) { return s.spoke[k] || 0; }).concat(9e9));
+    var left = Object.keys(s.gifts).filter(function (k) { return (s.spoke[k] || 0) === least; });
+    s.opener = s.night === 1 ? IG.OPENERS[0] : s.finale ? IG.FINALE.dusk : left.length && Object.keys(s.gifts).length > 1 && s.night % 2 ? IG.HOUSE[left[Math.floor(rnd(s) * left.length)]] : deal(s, "open", IG.OPENERS.slice(1));
+    Object.keys(IG.HOUSE).forEach(function (k) { if (IG.HOUSE[k] === s.opener) s.spoke[k] = (s.spoke[k] || 0) + 1; });
+    s.hint = null;
+    if (!s.finale) {
+      if (s.noise >= 7) s.hint = hint(s, "loud");
+      else if (s.noise >= 4) s.hint = hint(s, "echo");
+      if (!s.hint && s.night >= 3 && !s.letters) s.hint = hint(s, "unknown");
+      if (!s.hint && s.noise <= R.quiet && s.about.some(function (id) { return g(s, id).trust >= R.knows; })) s.hint = hint(s, "way");
+      if (!s.hint && s.same >= 3) s.hint = hint(s, "same");
+      if (!s.hint && s.uncalledNights >= R.uncalled - 1) s.hint = hint(s, "near");
+    }
+    return s;
+  }
+
+  function canDo(s, tag) {
+    if (s.phase !== "prepare" || s.hoursLeft < 1 || has(s.done, tag)) return false;
+    if (tag === "onelamp" && has(s.done, "lamps")) return false;
+    return true;
+  }
+  function doTask(s, tag) {
+    if (!canDo(s, tag)) return null;
+    s.hoursLeft--; s.done.push(tag);
+    if (tag === "lamps") s.done = s.done.filter(function (t) { return t !== "onelamp"; });
+    if (tag === "silly") s.noise = Math.min(10, s.noise + 1);
+    var out = { did: deal(s, "did-" + tag, IG.DID[tag]), notice: null };
+    if (tag === "hearth") s.noise = Math.max(0, s.noise - 2);
+    if (tag === "window" && !s.finale) {
+      var id = s.about.filter(function (x) { return !has(s.heard, x); }).sort(function (a, b) {
+        function dull(x) { return (s.learned[x] || {}).taste ? 1 : 0; }
+        return (dull(a) - dull(b)) || (has(s.signs, b) - has(s.signs, a)) || (g(s, a).visits - g(s, b).visits);
+      })[0];
+      if (id) {
+        s.heard.push(id);
+        if (!g(s, id).visits && !has(s.signs, id)) s.signs.push(id);
+        s.learned[id] = s.learned[id] || { sign: true, tags: [] };
+        s.learned[id].taste = true;
+        out.notice = id;
+      }
+    }
+    s.log.push(out);
+    return out;
+  }
+  function tonight(s) {
+    var t = s.done.slice();
+    if (has(t, "window") || has(t, "hearth")) t.push("still");
+    if (!has(t, "floor")) t.push("dust");
+    if (!has(t, "onelamp") && !has(t, "lamps")) t.push("dark");
+    if (s.hoursLeft > 0) t.push("idle");
+    return t;
+  }
+  /* what a letter may truthfully mention */
+  function truths(s) {
+    return tonight(s).filter(function (t) { return IG.ABOUT[t]; }).concat(["honest"]);
+  }
+  function score(s, x, letter) {
+    var t = tonight(s), m = g(s, x.id), n = 0;
+    x.loves.forEach(function (k) {
+      if (has(t, k)) n += has(["dust", "dark"], k) ? 1.5 : 2; else if (s.gifts[k]) n += 1;
+    });
+    x.hates.forEach(function (k) { if (has(t, k)) n -= 2; });
+    n += Math.min(m.trust, 3) * 0.4;
+    if (!m.visits) n += 0.6;
+    if (s.night - m.last <= 2) n -= 3;
+    if (letter) {
+      if (letter.about === "honest") n += x.honest ? 1.2 : 0;
+      else if (has(x.loves, letter.about)) n += 1; else if (has(x.hates, letter.about)) n -= 1;
+      if (letter.to === x.kind) n += 1.4; else if (letter.to === x.id) n += 2; else if (letter.to !== "any") n -= 1.2;
+      /* those who know the way leave general letters for people who don't */
+      if (m.trust >= R.knows && letter.to !== x.id) n -= 1.8;
+      if (letter.close === "glad") n += 0.5;
+      if (letter.close === "please") n -= 0.5;
+    }
+    return n;
+  }
+  function visit(s, id, how) {
+    var x = IG.byId[id], m = s.guests[id] = g(s, id), r = { type: how, id: id, text: null, ask: null, first: !m.visits };
+    var t = tonight(s), L = s.learned[id] = s.learned[id] || { sign: true, tags: [] };
+    x.loves.forEach(function (k) { if ((has(t, k) || s.gifts[k]) && !has(L.tags, k)) L.tags.push(k); });
+    m.visits++; m.last = s.night;
+    if (r.first) { r.text = x.arrive; r.ask = x.ask; }
+    else {
+      r.text = [how === "uncalled" && !m.uncalled ? x.uncalled : deal(s, "again-" + id, x.again)];
+      m.trust++;
+    }
+    if (how === "uncalled") m.uncalled++;
+    var stage = s.gifts[x.gift[0]] || 0;
+    if (r.first) { r.gift = x.gift[2]; s.pendingGift = [x.gift[0], 1]; }
+    else if (stage < 2) { r.gift = x.more; s.pendingGift = [x.gift[0], 2]; }
+    return r;
+  }
+
+  /* letter: null, or { to, about, close } */
+  function wait(s, letter) {
+    var r, list, best;
+    s.letter = letter;
+    var evening = s.done.slice().sort().join();
+    s.same = evening === s.evening ? (s.same || 0) + 1 : 1; s.evening = evening;
+    s.pendingGift = null;
+    s.waitLine = [letter ? deal(s, "sent", IG.SENT) : deal(s, "kept", IG.KEPT), deal(s, "waiting", IG.WAITING)];
+    if (letter) {
+      var c = IG.CLOSE.filter(function (k) { return k.id === letter.close; })[0].cost;
+      s.letters++; s.running = (s.running || 0) + 1;
+      s.noise = Math.min(10, s.noise + Math.max(1, c - (s.gifts.pen ? 1 : 0) + (IG.byId[letter.to] ? 1 : 0))
+        + Math.min(4, Math.max(0, s.running - 2))); // night after night, even quiet letters add up
+    } else s.running = 0;
+
+    if (s.noise >= 8 && s.night - g(s, "averill").last > 5) {
+      r = visit(s, "averill", "post"); s.noise = 1;
+    } else if (letter) {
+      var din = Math.max(0, s.noise - R.quiet - 1) * 0.8, ease = s.night <= 2 ? 1.5 : 0;
+      list = s.about.map(function (id) { return { id: id, n: score(s, IG.byId[id], letter) + ease + rnd(s) * 0.8 }; }).sort(function (a, b) { return b.n - a.n; });
+      best = list[0];
+      /* now and then nobody comes, though you did everything right; and after a lean run somebody is easier to please */
+      ease = Math.min(3.2, (s.lean || 0) * 0.8);
+      if (s.night > 3 && !s.lean && rnd(s) < 0.17) r = { type: "empty" };
+      else if (best && best.n + ease - din >= R.need) r = visit(s, best.id, "called");
+      else if (best && best.n + ease >= R.need) r = { type: "loud", id: best.id };
+      else {
+        /* somebody nearly came: tell the player what put them off */
+        best = list.filter(function (o) { return !g(s, o.id).visits; })[0] || best;
+        r = { type: "near", id: best && best.id };
+        if (best) { var l = s.learned[best.id] = s.learned[best.id] || { sign: true, tags: [] }; l.near = true; }
+      }
+    } else {
+      r = null;
+      if (s.noise <= R.quiet) {
+        var two = IG.DUETS.filter(function (d) {
+          return !has(s.duets, d.a) && has(s.about, d.a) && has(s.about, d.b) && g(s, d.a).visits && g(s, d.b).visits && g(s, d.a).trust + g(s, d.b).trust >= 3;
+        })[0];
+        list = s.about.filter(function (id) { return g(s, id).trust >= R.knows; })
+          .map(function (id) { return { id: id, n: score(s, IG.byId[id], null) + rnd(s) + (g(s, id).uncalled ? 0 : 0.8) }; }).sort(function (a, b) { return b.n - a.n; });
+        best = list[0];
+        if (two) {
+          s.duets.push(two.a);
+          r = { type: "duet", id: two.a, id2: two.b, text: [two.text] };
+          [two.a, two.b].forEach(function (id) { var m = s.guests[id]; m.visits++; m.trust++; m.uncalled++; m.last = s.night; });
+          s.uncalledNights++;
+        } else if (best && (best.n >= R.needUncalled || !s.uncalledNights)) { r = visit(s, best.id, "uncalled"); s.uncalledNights++; }
+      }
+      if (!r) r = { type: "empty" };
+    }
+    if (r.type === "near" || r.type === "loud" || r.type === "empty") {
+      s.empties++; s.lean = (s.lean || 0) + 1;
+      var x = r.id && IG.byId[r.id], lead = r.type === "loud" ? deal(s, "loud-" + x.kind, IG.LOUDPASS[x.kind]) : r.type === "near" && x ? x.near : null;
+      if (s.cat < IG.CAT.length) { r.text = [IG.CAT[s.cat]]; s.cat++; r.cat = true; }
+      else r.text = [lead ? deal(s, "after", IG.AFTERPASS) : deal(s, "quiet", IG.QUIET)];
+      if (lead) r.text.unshift(lead);
+    }
+    else s.lean = 0;
+    s.result = r; s.phase = "visit";
+    return r;
+  }
+  function host(s, i) { // how you treat a first-time guest
+    var r = s.result, x = IG.byId[r.id], m = s.guests[r.id], c = x.choices[i], before = m.trust;
+    r.choice = i; r.reply = c.r;
+    m.trust += c.ease ? 2 : 1;
+    return r;
+  }
+  function leaving(s) { // the line said at the gate, once per guest
+    var r = s.result, x = IG.byId[r.id], m = r.id && s.guests[r.id];
+    if (!m || x.special || m.told || m.trust < R.knows || (r.type !== "called" && r.type !== "uncalled")) return null;
+    m.told = true;
+    return x.leave;
+  }
+  function morning(s) {
+    var r = s.result;
+    if (r.gift && s.pendingGift) { s.gifts[s.pendingGift[0]] = s.pendingGift[1]; }
+    s.pendingGift = null;
+    s.noise = Math.max(0, s.noise - 1 - (s.letter ? 0 : 2) - (s.gifts.hush ? 1 : 0));
+    var emptyish = r.type === "near" || r.type === "loud" || r.type === "empty";
+    r.morning = r.gift || deal(s, emptyish ? "mornE" : "morn", emptyish ? IG.MORNINGEMPTY : IG.MORNING);
+    s.phase = "morning";
+    return s;
+  }
+  function finish(s) { s.ended = true; s.finale = false; s.phase = "ended"; s.gathered = met(s); }
+
+  IG.engine = { newGame: newGame, beginNight: beginNight, canDo: canDo, doTask: doTask, tonight: tonight, truths: truths, wait: wait, host: host,
+    leaving: leaving, morning: morning, finish: finish, met: met, eligible: eligible, score: score, rnd: rnd, guest: g };
+  if (typeof module !== "undefined") module.exports = IG;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+/* Drawings of the guests. Feet at 0,0; roughly 110 tall. */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {};
+  function p(d, a) { return '<path d="' + d + '" ' + (a || "") + "/>"; }
+  function c(x, y, r, a) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + (a || "") + "/>"; }
+  function e(x, y, rx, ry, a) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" ' + (a || "") + "/>"; }
+  function f(col, o) { return 'fill="' + col + '"' + (o ? ' opacity="' + o + '"' : ""); }
+  function l(col, w, o) { return 'fill="none" stroke="' + col + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (o ? ' opacity="' + o + '"' : ""); }
+  function eyes(x, y, gap, col, r) { return c(x - gap / 2, y, r || 2, f(col)) + c(x + gap / 2, y, r || 2, f(col)); }
+  var INK = "#1d2a30", PALE = "#dfe6da", GHOST = "#cfd9d4";
+
+  IG.FIG = {
+    ombrel: function () {
+      return p("M-66,0 C-70,-40 -54,-92 -4,-96 C44,-98 66,-50 66,0 Z", f("#6f7a55")) +
+        p("M-66,0 C-68,-30 -52,-54 -30,-50 C-4,-46 4,-24 30,-28 C50,-31 62,-18 66,0 Z", f("#87926a", .8)) +
+        p("M-50,-20 q14,-8 28,0 t28,0 t28,0", l("#c4cba4", 2, .7)) + p("M-38,-8 q14,-7 28,0 t28,0", l("#c4cba4", 2, .5)) +
+        p("M-14,-94 q-5,-22 -13,-28 M-6,-96 q0,-24 2,-34 M4,-96 q6,-18 13,-24", l("#8f9a62", 3)) + e(-4, -132, 3, 8, f("#6b4a33")) +
+        p("M-20,-66 q5,-4 10,0 M8,-66 q5,-4 10,0", l(INK, 2.4)) + p("M-8,-52 q8,5 16,0", l(INK, 2));
+    },
+    skitter: function () {
+      return p("M-24,0 C-30,-20 -22,-50 0,-54 C24,-52 30,-22 24,0 Z", f("#5fb0c4")) + p("M-22,-4 q8,-10 16,-2 t16,0 t12,0 L24,0 L-24,0 Z", f("#a9dde0")) +
+        p("M24,-18 q22,-26 30,0 q4,14 14,0 M-24,-18 q-16,-22 -26,-4", l("#5fb0c4", 6)) + c(-56, -30, 4, f("#a9dde0")) + c(70, -34, 3, f("#a9dde0")) + c(10, -68, 4, f("#a9dde0")) + c(-8, -74, 2.5, f("#5fb0c4")) +
+        eyes(0, -36, 16, INK, 3) + p("M-9,-26 q9,12 18,0 Z", f("#f3f1e2"));
+    },
+    undermarrow: function () {
+      return p("M-58,6 C-52,-34 -34,-84 2,-88 C40,-86 50,-36 58,6 Z", f("#1a2540")) + p("M-40,2 C-36,-30 -20,-64 2,-68 C26,-66 34,-28 40,2 Z", f("#25345a")) +
+        c(-12, -50, 1.6, f("#b8c8ea")) + c(14, -36, 1.4, f("#b8c8ea")) + c(-2, -24, 1.6, f("#b8c8ea")) + c(20, -58, 1.2, f("#b8c8ea")) + c(-22, -20, 1.2, f("#b8c8ea")) +
+        p("M-7,-62 q8,6 16,0", l("#b8c8ea", 2)) + p("M-64,6 q-6,-14 6,-16 M64,6 q8,-16 -6,-18", l("#25345a", 9));
+    },
+    vasha: function () {
+      return p("M-40,0 C-30,-40 -26,-70 -14,-92 L16,-92 C28,-68 34,-38 48,0 Z", f("#3d6f8e")) + p("M-30,0 C-22,-30 -10,-34 0,-60 C4,-30 20,-24 28,0 Z", f("#6fa3b8", .7)) +
+        c(1, -106, 15, f("#6fa3b8")) + p("M-16,-108 C-14,-132 18,-132 18,-106 C10,-118 -6,-118 -16,-108 Z", f("#2b4f69")) +
+        p("M-21,-74 q10,-14 21,0 q10,-14 21,0", l("#d9c08a", 4)) + p("M-30,-50 q15,-19 30,0 q15,-19 32,0", l("#d9c08a", 5)) +
+        eyes(2, -106, 11, INK) + p("M-3,-99 q5,4 10,0", l(INK, 1.8)) + c(-15, -98, 2.5, f("#d9c08a")) + c(18, -98, 2.5, f("#d9c08a"));
+    },
+    hessel: function () {
+      var g = ""; [[-34, -4], [-40, -1], [30, -5], [38, -2], [-28, -22], [30, -30], [-22, -58], [26, -62], [44, -1], [-46, -1], [20, -90], [-20, -88]].forEach(function (a, i) { g += c(a[0], a[1], 1.5 + (i % 3) * .6, f("#d8bd86")); });
+      return p("M-26,0 C-22,-30 -24,-60 -14,-80 L12,-82 C22,-58 20,-28 26,0 Z", f("#c9a869")) + c(-1, -92, 15, f("#d8bd86")) +
+        p("M-14,-72 C-28,-54 -16,-42 2,-46 M12,-74 C28,-56 18,-38 -4,-40", l("#b08c50", 7)) + p("M-12,-16 q8,-6 14,0 t12,-2", l("#e8d6ab", 2)) + g +
+        eyes(-2, -92, 11, INK) + p("M-6,-83 q5,-3 9,0", l(INK, 1.8)) + p("M-12,-100 l7,-2 M9,-101 l-6,-2", l(INK, 1.6));
+    },
+    ferrow: function () {
+      return p("M-84,0 C-92,-70 -72,-160 -8,-172 C60,-170 88,-80 84,0 Z", f("#5b5f5a")) + p("M-84,0 C-88,-40 -70,-70 -44,-60 C-14,-50 0,-90 36,-74 C66,-60 80,-40 84,0 Z", f("#7b7f70", .8)) +
+        p("M-70,-26 q16,-12 32,0 t32,0 t32,0 t32,0", l("#cfd3bf", 3, .7)) + p("M-58,-10 q16,-10 32,0 t32,0 t32,0", l("#cfd3bf", 2.5, .5)) +
+        p("M-52,-150 l-18,-14 M-30,-166 l-8,-20 M20,-168 l14,-18", l("#6b4a33", 4)) + eyes(-6, -128, 28, "#f0eedd", 5) + eyes(-6, -127, 28, INK, 2.6) + p("M-18,-108 q12,7 24,0", l("#f0eedd", 2.6)) +
+        p("M-60,-90 C-50,-70 -30,-66 -13,-72 M52,-90 C44,-70 24,-66 7,-72", l("#494d49", 13)) + p("M-11,-84 h16 l-3,13 h-10 Z", f("#f3f1e2")) + p("M5,-81 q7,3 -1,7", l("#f3f1e2", 2)) + p("M-11,-84 h16", l("#d9a94e", 2));
+    },
+    pell: function () {
+      return p("M-30,-2 C10,8 34,-8 14,-20 C-10,-32 -34,-18 -20,-38 C-6,-56 30,-44 22,-64 C14,-80 -16,-72 -12,-88", l("#a9c3b5", 8, .95)) + p("M-44,-14 C-20,-2 24,-2 40,-14 M26,-36 q20,-4 24,8", l("#a9c3b5", 3, .7)) +
+        c(0, -92, 13, f("#cfe0d3")) + p("M-24,-99 q24,-8 48,0 l-8,-3 q-3,-20 -16,-20 q-14,0 -16,20 Z", f("#8a5a3c")) + p("M-17,-105 h33", l("#d9a94e", 3)) + eyes(1, -92, 10, INK) + p("M-4,-85 q6,5 10,-1", l(INK, 1.8)) +
+        c(44, -26, 5, l("#d9a94e", 2.5)) + p("M44,-21 v13 h5 M44,-12 h4", l("#d9a94e", 2.5));
+    },
+    berrin: function () {
+      return p("M-44,-6 C-30,8 -10,-8 4,2 C20,12 34,-4 46,-2 C34,-36 30,-60 16,-84 L-14,-84 C-26,-58 -30,-34 -44,-6 Z", f("#eef0e6")) + p("M-20,-20 C-14,-40 -12,-56 -8,-72 M8,-14 C10,-36 8,-54 4,-72 M28,-18 C22,-36 18,-52 12,-70", l("#b9c6c4", 2.4)) +
+        p("M-14,-74 C-34,-70 -44,-58 -36,-44 M15,-74 C36,-70 44,-58 34,-46", l("#d8ddd2", 9)) + c(1, -98, 14, f("#d9b89a")) + p("M-14,-100 C-14,-120 18,-120 16,-99 C8,-108 -6,-108 -14,-100 Z", f("#7f8f98")) + c(2, -118, 7, f("#7f8f98")) +
+        p("M-24,-26 h7 v9 h-7 Z M20,-30 h7 v9 h-7 Z", f("#c79a62")) + eyes(1, -97, 10, INK) + p("M-4,-89 h9", l(INK, 1.8));
+    },
+    corrow: function () {
+      return p("M-26,0 C-22,-30 -24,-64 -12,-84 L14,-84 C22,-60 26,-34 36,0 C20,-8 10,4 0,-4 C-8,4 -16,-4 -26,0 Z", f("#46586a")) + p("M34,-4 C58,-10 62,-30 46,-34 M36,-14 C74,-22 74,-52 54,-50", l("#7e98a8", 4, .8)) +
+        c(1, -98, 13, f("#b9c9cc")) + p("M-14,-96 C-18,-118 20,-120 16,-94 C24,-104 26,-112 34,-114 C30,-128 -4,-126 -14,-96 Z", f("#7e98a8")) + p("M12,-80 q14,-14 18,-28 q-14,6 -18,28 Z", f("#f3f1e2")) +
+        c(-14, 5, 2.4, f("#a9dde0")) + c(4, 7, 2, f("#a9dde0")) + p("M-7,-97 q3,3 6,0 M4,-97 q3,3 6,0", l(INK, 1.8)) + p("M-3,-88 q5,2 9,0", l(INK, 1.6)) + p("M-12,-70 h24", l("#2f3d4a", 4));
+    },
+    lull: function () {
+      return p("M-30,0 C-26,-40 -22,-70 -10,-88 M32,0 C28,-40 24,-70 12,-88", l("#d5dbe2", 2, .75)) + c(1, -100, 15, l("#d5dbe2", 2, .85)) + p("M-22,-22 h46 M-18,-46 h38 M-13,-68 h28", l("#d5dbe2", 1.3, .4)) +
+        p("M13,-74 C30,-74 34,-86 34,-98 M34,-98 v-11", l("#d5dbe2", 2.4, .9)) + p("M-7,-100 h6 M5,-100 h6", l("#d5dbe2", 2)) + c(1, -92, 1.6, f("#d5dbe2")) + c(1, -54, 60, 'fill="#d5dbe2" opacity=".06"');
+    },
+    brigadier: function () {
+      return p("M-6,0 C6,-3 10,-8 0,-11 C-18,-15 20,-22 2,-28 C-28,-34 34,-44 4,-50 C-38,-56 44,-68 4,-74 C-44,-80 48,-94 2,-98", l("#c08a52", 7)) + p("M-14,-22 C-34,-26 36,-32 24,-38 M-30,-62 C-46,-68 52,-78 40,-84", l("#e0b98a", 3, .8)) +
+        p("M-2,-82 C-14,-92 -28,-86 -32,-78 C-22,-74 -10,-74 -2,-82 C8,-74 20,-74 28,-78 C24,-86 12,-92 -2,-82 Z", f("#e8d6ab")) + eyes(-2, -92, 14, INK, 2.6) + p("M-14,-100 l8,3 M10,-100 l-8,3", l(INK, 2.2)) +
+        p("M-22,-104 h40 l-6,-14 h-28 Z", f("#5a4632")) + c(-2, -111, 3, f("#d9a94e")) + p("M-40,-44 q8,-8 12,0 q-6,6 -12,0 Z M38,-56 q8,-8 12,0 q-6,6 -12,0 Z M26,-14 q8,-8 12,0 q-6,6 -12,0 Z", f("#8a9a55"));
+    },
+    yarrowmay: function () {
+      return p("M-28,0 C-26,-32 -20,-60 -12,-82 L14,-82 C22,-58 28,-30 32,0 C14,8 -10,8 -28,0 Z", f("#8da0b5")) + p("M-14,-4 L-10,-60 H12 L18,-4 C8,0 -4,0 -14,-4 Z", f("#dfe6ea")) + p("M-3,-32 h14 v12 h-14 Z", l("#8da0b5", 1.6)) +
+        c(1, -96, 13, f("#c9a58a")) + p("M-13,-94 C-18,-116 20,-118 15,-93 C6,-104 -6,-104 -13,-94 Z", f("#5b6d84")) + p("M-30,-4 C-52,-10 -52,-26 -36,-30 M32,-6 C50,-12 50,-24 40,-30", l("#8da0b5", 3, .7)) +
+        p("M14,-70 C28,-62 32,-52 34,-44", l("#8da0b5", 7)) + p("M28,-44 q0,10 10,10 h8 q0,-7 -9,-7 Z M36,-40 q0,10 10,10 h7 q0,-7 -9,-7 Z", f("#4a3a33")) + p("M-6,-96 q3,-3 6,0 M4,-96 q3,-3 6,0", l(INK, 1.8)) + p("M-3,-88 q5,4 9,0", l(INK, 1.6));
+    },
+    sephine: function () {
+      return p("M-22,0 L-12,-76 H14 L24,0 Z", f(GHOST, .92)) + p("M-12,-76 h26 l3,24 h-32 Z", f("#aebcba")) + p("M1,-74 v22", l("#8d9d9d", 1.5)) + c(1, -91, 12, f("#e6ebe2")) +
+        p("M-22,-99 h46 M-12,-99 q2,-18 13,-18 q12,0 14,18 Z", 'fill="#8d9d9d" stroke="#8d9d9d" stroke-width="3" stroke-linecap="round"') + p("M12,-112 q14,-14 20,-4 q-10,-2 -16,8 Z", f("#c9b27c")) +
+        c(-4, -90, 3.4, l(INK, 1.3)) + c(6, -90, 3.4, l(INK, 1.3)) + p("M-3,-83 h7", l(INK, 1.5)) + p("M14,-70 L30,-52 M-12,-70 L-20,-46", l("#aebcba", 6)) + p("M22,-66 l20,-5 l4,24 l-20,4 Z", f("#f6f3e4")) + p("M27,-60 l12,-3 M28,-54 l12,-3", l("#a5483a", 1.4));
+    },
+    tobiah: function () {
+      return p("M-28,0 C-26,-30 -26,-56 -16,-78 L16,-80 C28,-56 26,-28 32,0 L6,0 L2,-20 L-4,0 Z", f("#b3bfae", .92)) + p("M-3,-78 L0,-20 M-22,-34 l12,3 v11 l-13,-3 Z M14,-32 l13,-3 v11 l-12,3 Z", l("#7f8d7c", 1.8)) + p("M-20,-35 l3,-8 l5,8 M18,-34 v-10", l("#c9b27c", 2.5)) +
+        c(1, -93, 13, f("#e3e6d6")) + p("M-20,-101 q22,-10 42,2 l-6,-3 q0,-18 -16,-19 q-16,0 -16,17 Z", f("#7f8d7c")) + eyes(1, -94, 10, INK) + p("M-7,-87 q8,9 16,0", l(INK, 2)) + p("M-16,-70 C-34,-62 -36,-52 -26,-42", l("#b3bfae", 8));
+    },
+    twins: function () {
+      function girl(x, bow, frown) {
+        return p("M" + (x - 17) + ",0 L" + (x - 7) + ",-46 H" + (x + 8) + " L" + (x + 18) + ",0 Z", f(bow === "#a5483a" ? "#dfe0d0" : "#c3ccc6", .94)) + c(x, -58, 11, f("#ece9da")) + p("M" + (x - 12) + ",-57 C" + (x - 13) + ",-76 " + (x + 13) + ",-76 " + (x + 12) + ",-57 C" + (x + 5) + ",-65 " + (x - 5) + ",-65 " + (x - 12) + ",-57 Z", f("#8b7a63")) +
+          p("M" + (x - 12) + ",-58 q-7,10 -3,20 M" + (x + 12) + ",-58 q7,10 3,20", l("#8b7a63", 4)) + c(x - 15, -37, 3, f(bow)) + c(x + 15, -37, 3, f(bow)) + eyes(x, -57, 8, INK, 1.8) + p(frown ? "M" + (x - 3) + ",-50 h6" : "M" + (x - 4) + ",-51 q4,4 8,0", l(INK, 1.6));
+      }
+      return girl(-24, "#a5483a", false) + girl(24, "#3d6f8e", true) + p("M-9,-26 h18", l("#d5d8ca", 5));
+    },
+    bartle: function () {
+      return p("M-30,0 L-26,-70 Q0,-86 28,-70 L32,0 H6 L2,-22 L-4,0 Z", f("#c4c0aa", .94)) + p("M-14,-62 h30 l4,44 h-38 Z", f("#a48f6a")) + p("M-8,-36 h18 v14 h-18 Z", l("#7d6a49", 1.8)) + p("M4,-36 v-10", l("#a5483a", 3)) +
+        c(1, -90, 14, f("#e6e2d0")) + p("M-15,-94 q0,-16 17,-16 q14,0 15,14 l12,3 q-20,5 -44,-1 Z", f("#8d8468")) + p("M-10,-84 q11,14 22,0 q-3,12 -11,13 q-9,0 -11,-13 Z", f("#f3f1e2")) + eyes(1, -91, 10, INK) + p("M-6,-97 l6,2 M10,-97 l-6,2", l(INK, 1.4)) +
+        p("M26,-62 C42,-52 40,-40 34,-34", l("#c4c0aa", 9)) + p("M30,-32 l14,-18 l12,16", l("#d9a94e", 3.5));
+    },
+    brack: function () {
+      return p("M-40,0 C-44,-40 -30,-66 0,-68 C32,-66 46,-40 42,0 Z", f("#d2cfc0", .95)) + p("M-22,0 C-24,-30 -16,-48 1,-48 C20,-48 26,-30 24,0 Z", f("#f0eedd")) + c(1, -80, 15, f("#e6dccb")) + p("M-17,-76 C-20,-102 22,-104 19,-76 C10,-88 -8,-88 -17,-76 Z M-4,-66 l5,6 l5,-6 Z", f("#a5645a")) +
+        c(-8, -90, 1.8, f("#f0eedd")) + c(4, -93, 1.8, f("#f0eedd")) + c(13, -87, 1.8, f("#f0eedd")) + p("M-8,-79 q3,-3 6,0 M5,-79 q3,-3 6,0", l(INK, 1.8)) + p("M-4,-71 q6,3 11,0", l(INK, 1.8)) + p("M34,-46 C50,-52 48,-66 46,-72", l("#d2cfc0", 9)) + p("M46,-72 L38,-106", l("#7d8a8a", 3.5)) + p("M30,-108 q8,14 16,-3 Z", f("#7d8a8a"));
+    },
+    nobody: function () {
+      return p("M-22,0 C-20,-34 -20,-60 -10,-76 L12,-76 C22,-58 22,-32 26,0", 'fill="#dfe6da" fill-opacity=".10" stroke="#dfe6da" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"') + c(1, -90, 13, 'fill="#dfe6da" fill-opacity=".12" stroke="#dfe6da" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"') +
+        p("M-14,-62 C-30,-52 -24,-40 -10,-40", 'fill="none" stroke="#dfe6da" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"') + c(-6, -44, 5.5, f("#7b5673")) + p("M-6,-50 q1,-4 5,-4", l("#8a9a55", 1.6)) + eyes(1, -91, 9, PALE, 1.4);
+    },
+    mim: function () {
+      return p("M-34,0 h68 v-12 h-68 Z", f("#8f8a7d")) + p("M-18,-12 C-20,-38 -14,-54 1,-56 C18,-54 22,-36 19,-12 Z", f("#c9825e")) + p("M-20,-46 C-12,-68 16,-68 21,-46 C12,-52 -10,-52 -20,-46 Z", f("#7b4a37")) + eyes(1, -40, 11, INK, 2.2) + p("M-3,-32 q4,-3 8,0", l(INK, 1.7)) +
+        p("M-10,-12 v8 M12,-12 v8", l("#c9825e", 7)) + p("M-15,-15 h10 M7,-15 h10", l("#f3f1e2", 4)) + p("M-18,-30 q-10,4 -8,14 M19,-30 q10,2 9,12", l("#c9825e", 5));
+    },
+    bodkin: function () {
+      return p("M-20,0 C-24,-24 -18,-44 -10,-50 L12,-50 C20,-44 26,-24 22,0 Z", f("#5c4a5f")) + p("M-10,-50 L-2,-2 H4 L12,-50 Z", f("#f0eedd")) + p("M-14,-48 L-5,-2 M16,-48 L7,-2", l("#b0705f", 4)) + p("M-18,-42 L-11,-2 M20,-42 L13,-2", l("#6e8a6d", 4)) +
+        c(1, -62, 12, f("#dcb795")) + p("M-11,-66 q12,-10 24,0 q-2,-8 -12,-9 q-10,0 -12,9 Z", f("#e6e2d0")) + eyes(1, -62, 9, INK) + p("M-5,-55 q6,-4 12,0", l("#8d7a68", 2.6)) + p("M18,-36 L34,-34", l("#5c4a5f", 6)) + c(41, -36, 7, f("#3d6f8e")) + c(39, -38, 1.2, f(INK)) + c(43, -38, 1.2, f(INK)) + c(39, -34, 1.2, f(INK)) + c(43, -34, 1.2, f(INK)) +
+        c(-30, -3, 3.5, f("#d9a94e")) + c(-38, -2, 2.8, f("#b0705f"));
+    },
+    emberly: function () {
+      return e(0, -18, 62, 34, 'fill="#e8873f" opacity=".18"') + p("M-46,0 C-50,-20 -30,-38 -4,-38 C26,-38 50,-20 46,0 Z", f("#8d8a86")) + p("M-30,-6 C-24,-22 -10,-28 4,-26 C20,-24 30,-14 32,-6 C14,-14 -10,-14 -30,-6 Z", f("#e8873f")) + p("M-18,-10 C-12,-20 0,-22 10,-18 C16,-16 20,-12 21,-9 C8,-14 -6,-14 -18,-10 Z", f("#f6c46a")) +
+        p("M-12,-29 q5,4 10,0 M6,-29 q5,4 10,0", l(INK, 2.2)) + p("M-2,-21 q3,2 6,0", l(INK, 1.8)) + p("M-26,-38 q4,-10 -2,-16 M18,-40 q6,-10 0,-20", l("#b9b6b0", 2.5, .6));
+    },
+    fennimoth: function () {
+      return p("M-6,-70 C-40,-104 -78,-84 -70,-52 C-66,-30 -36,-28 -8,-40 Z M8,-70 C42,-104 80,-84 72,-52 C68,-30 38,-28 10,-40 Z", f("#c2a46c")) + p("M-8,-44 C-34,-34 -46,-14 -34,-2 C-20,4 -8,-16 -4,-34 Z M10,-44 C36,-34 48,-14 36,-2 C22,4 10,-16 6,-34 Z", f("#a5834d")) +
+        c(-48, -62, 9, f("#6d4f3b")) + c(-48, -62, 4, f("#f6e2a6")) + c(50, -62, 9, f("#6d4f3b")) + c(50, -62, 4, f("#f6e2a6")) + p("M-66,-46 q10,6 20,3 M68,-46 q-10,6 -20,3", l("#f0e0b8", 2)) +
+        p("M-11,-70 C-14,-40 -8,-14 1,-4 C10,-14 16,-40 13,-70 Z", f("#efe3c8")) + c(1, -78, 13, f("#efe3c8")) + p("M-5,-89 C-12,-104 -22,-108 -28,-106 M7,-89 C14,-104 24,-108 30,-106", l("#6d4f3b", 2.4)) + p("M-24,-108 l-3,-5 M-18,-104 l-5,-4 M26,-108 l3,-5 M20,-104 l5,-4", l("#6d4f3b", 1.8)) + eyes(1, -79, 12, INK, 3.2) + p("M-3,-71 q4,3 8,0", l(INK, 1.6));
+    },
+    gullop: function () {
+      return e(0, -3, 38, 6, f("#e6ebe2")) + e(0, -5, 28, 4, f("#7fb0b4")) + p("M-20,-6 C-24,-28 -12,-38 0,-38 C14,-38 26,-28 21,-6 Z", f("#6f8f4a")) + p("M-12,-6 C-14,-18 -6,-22 1,-22 C9,-22 16,-18 13,-6 Z", f("#cdd49a")) + c(-10, -38, 7, f("#6f8f4a")) + c(12, -38, 7, f("#6f8f4a")) + c(-10, -39, 3, f(INK)) + c(12, -39, 3, f(INK)) +
+        p("M-13,-26 q14,9 28,0", l(INK, 2.2)) + p("M20,-18 L36,-30 M34,-29 L48,-46", l("#6b4a33", 3)) + p("M-34,-34 q-8,-6 -4,-14 M-42,-28 q-14,-8 -8,-26", l("#cdd49a", 2.4, .8)) + p("M-20,-6 l-10,3 M21,-6 l9,3", l("#6f8f4a", 5));
+    },
+    tenpenny: function () {
+      return p("M-24,0 L-12,-70 H12 L18,-34", 'fill="none" stroke="#b98a94" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"') + p("M-24,0 L-12,-70 H12 L14,-52 L-2,-46 L6,-26 L-6,-16 L2,0 Z", f("#8c5a68")) + c(0, -84, 13, f("#d9b394")) +
+        p("M-24,-91 H12 L10,-95 Q8,-112 -4,-112 Q-14,-111 -15,-94 Z", f("#4f5f55")) + p("M12,-91 h10", 'stroke="#4f5f55" stroke-width="2" stroke-dasharray="2 4"') + eyes(0, -83, 10, INK) + p("M-5,-76 q6,4 9,-1", l(INK, 1.7)) + p("M12,-64 C26,-58 30,-50 32,-42", l("#8c5a68", 7)) +
+        p("M20,-34 h30 l6,34 h-40 Z", f("#a98a55")) + p("M26,-34 q8,-16 16,-6", l("#6b4a33", 3)) + p("M24,-34 l-4,-14 M34,-34 v-12 h7 v12 M46,-34 q6,-8 2,-16", l("#e6e2d0", 2.4));
+    },
+    averill: function () {
+      return p("M-24,0 V-52 Q0,-62 26,-52 V0 Z", f("#3f4f6d")) + p("M-20,-44 L20,-8", l("#6b4a33", 5)) + c(1, -70, 14, f("#b98867")) + p("M-16,-76 Q-14,-92 2,-92 Q18,-92 18,-76 Z M-18,-76 h38 l8,5 h-44 Z", f("#2d3a54")) + p("M-5,-86 h13 v8 h-13 Z", f("#d9a94e")) + eyes(1, -69, 10, INK) + p("M-4,-62 q5,4 10,0", l(INK, 1.8)) +
+        p("M20,-4 C14,-36 30,-50 46,-46 C66,-42 70,-14 62,0 H24 Z", f("#b7a27a")) + p("M34,-46 l4,-12 l14,4 l-2,10 M46,-46 l10,-9 l8,8 l-8,8", 'fill="#f6f3e4" stroke="#a59a7c" stroke-width="1.2"') + p("M-10,-26 h8 M6,-26 h8", l("#d9a94e", 2.5));
+    }
+  };
+  IG.figure = function (id, attrs) {
+    return '<svg class="fig" viewBox="-86 -140 172 150" ' + (attrs || 'aria-hidden="true"') + ">" + IG.FIG[id]() + "</svg>";
+  };
+})(window);
+</script>
+<script>
+/* The house, drawn once and then changed by classes and small redraws. */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {}, el, reduced = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)");
+  function $(q) { return el.querySelector(q); }
+  function rep(n, fn) { var s = ""; for (var i = 0; i < n; i++) s += fn(i); return s; }
+  function r1(i, k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); } // steady pseudo-random, so the drawing never jumps
+
+  /* What each gift looks like. [first stage, second stage] */
+  var GIFT = {
+    water: ['<path d="M262,462 l6,-24 h36 l6,24 Z" fill="#7f6a50"/><ellipse cx="286" cy="438" rx="20" ry="5" fill="#8fc0c8"/><path class="shine" d="M276,437 q5,-2 10,0 t10,0" stroke="#e3f1ee" stroke-width="1.5" fill="none"/>',
+      '<ellipse cx="292" cy="437" rx="8" ry="2.6" fill="#6f9a5a"/><circle cx="295" cy="434" r="3" fill="#f2dfe4"/>'],
+    pebbles: [rep(7, function (i) { return '<ellipse cx="' + (506 + i * 12) + '" cy="381" rx="' + (4 + i % 3) + '" ry="3.4" fill="' + ["#7d8c93", "#a9a08a", "#5f7480", "#b9b4a4"][i % 4] + '"/>'; }), '<circle cx="592" cy="381" r="4" fill="#a5483a"/><circle cx="591" cy="380" r=".8" fill="#2a1512"/><circle cx="593.5" cy="382" r=".8" fill="#2a1512"/>'],
+    cool: ['<path d="M404,470 h58 v30 q-28,8 -58,0 Z" fill="#16233a"/><path d="M414,500 v-14 q0,-5 6,-5 q6,0 6,5 v14 Z" fill="#dfe6ea"/><path d="M400,466 h66" stroke="#4b6a94" stroke-width="4"/>', '<path d="M436,489 h22" stroke="#4b6a94" stroke-width="2"/><path d="M440,488 v-9 q0,-4 5,-4 q5,0 5,4 v9 Z" fill="#c7d6de"/>'],
+    wishes: ['<path d="M318,346 v-22 q0,-3 3,-3 h14 q3,0 3,3 v22 Z" fill="#cfe3e4" opacity=".55"/>' + rep(7, function (i) { return '<circle cx="' + (322 + (i % 4) * 4) + '" cy="' + (343 - Math.floor(i / 4) * 5) + '" r="2.2" fill="' + (i % 2 ? "#e9c46a" : "#d98c5f") + '"/>'; }), rep(6, function (i) { return '<circle class="twinkle" cx="' + (323 + (i % 3) * 5) + '" cy="' + (334 - Math.floor(i / 3) * 5) + '" r="2.2" fill="#f4dc9a"/>'; })],
+    sand: ['<path d="M224,462 q20,-7 44,-2 q16,-2 26,2 Z" fill="#dcc48f"/>', '<path d="M234,459 q6,-3 12,0 t12,0 t12,0" stroke="#b3965a" stroke-width="1.4" fill="none"/>'],
+    mark: ['<path d="M236,398 q60,-3 120,0 t120,0 t120,0 t108,0" stroke="#4f86a0" stroke-width="2.4" fill="none"/>', '<path d="M236,432 q60,3 120,0 t120,0 t120,0 t108,0" stroke="#4f86a0" stroke-width="1.6" fill="none" opacity=".75"/>'],
+    chime: ['<g class="sway" style="transform-origin:206px 262px"><path d="M194,264 h24 M197,264 v12 M206,264 v18 M215,264 v10" stroke="#b99652" stroke-width="1.6" fill="none"/><path d="M197,276 m-3,3 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M197,282 v9 h3 M206,282 m-3,3 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M206,288 v10 h3 M215,274 m-3,3 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M215,280 v9 h3" stroke="#d9b765" stroke-width="2" fill="none"/></g>', '<path d="M222,264 v14 m-3,3 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 m3,3 v10 h4" stroke="#a5483a" stroke-width="2.2" fill="none"/>'],
+    curtain: ['<path class="breathe" style="transform-origin:548px 288px" d="M496,288 q-4,46 4,90 q14,-6 18,-2 q4,-44 -2,-88 Z M600,288 q4,46 -4,90 q-14,-6 -18,-2 q-4,-44 2,-88 Z" fill="#f1f0e4" opacity=".94"/><path d="M488,288 h120" stroke="#6b4a33" stroke-width="4" stroke-linecap="round"/>', '<path d="M500,372 h17 M580,372 h17" stroke="#a5483a" stroke-width="2"/>'],
+    salt: ['<path d="M404,404 h26 q-2,9 -13,9 q-11,0 -13,-9 Z" fill="#5f7480"/><path d="M407,404 q10,-9 20,0 Z" fill="#eceae0"/>', '<path d="M414,400 q3,-7 8,-1 Z" fill="#e0a99a"/>'],
+    hush: ['<path d="M352,346 v-24 q0,-4 4,-4 h12 q4,0 4,4 v24 Z" fill="none" stroke="#e3e8ea" stroke-width="1.6" opacity=".8"/><path d="M357,318 h10 v-5 h-10 Z" fill="#8a6a4a"/>', '<circle cx="362" cy="331" r="13" fill="#eef2f4" opacity=".16"/>'],
+    vane: ['<g class="turn" style="transform-origin:560px 104px"><path d="M560,140 v-40" stroke="#2c3336" stroke-width="3"/><path d="M536,112 h46 M582,112 l-8,-5 v10 Z" stroke="#2c3336" stroke-width="2.6" fill="#2c3336"/><path d="M544,100 q2,-14 14,-12 q4,-12 12,-8 q-2,4 2,6 l-5,2 q0,12 -10,14 Z" fill="#2c3336"/></g>', '<path d="M560,98 v5" stroke="#a5483a" stroke-width="3"/><circle cx="560" cy="106" r="3.2" fill="#e9c46a"/>'],
+    blanket: ['<path d="M572,384 q22,-8 42,0 l3,34 q-24,6 -48,0 Z" fill="#7089a3"/><path d="M572,396 q22,-7 43,0 M571,408 q22,-6 45,0" stroke="#a9bccd" stroke-width="2" fill="none"/>', '<path d="M600,406 l14,-2 l2,13 l-14,1 Z" fill="#aebfd8" stroke="#eef0e6" stroke-width="1" stroke-dasharray="2 2"/>'],
+    pen: ['<path d="M436,413 v-9 q0,-3 5,-3 q5,0 5,3 v9 Z" fill="#26343d"/><path d="M441,402 q8,-20 22,-28 q-3,16 -20,28 Z" fill="#eef0e6"/>', '<path d="M450,411 h12 v2 h-12 Z" fill="#a5483a"/>'],
+    spoon: ['<path d="M622,300 v26" stroke="#c3cbca" stroke-width="3" stroke-linecap="round"/><ellipse cx="622" cy="332" rx="5" ry="8" fill="#d6dddb"/>', '<path d="M634,300 v22" stroke="#d9b765" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="634" cy="327" rx="4.4" ry="7" fill="#e3c67e"/>'],
+    chair: ['<path d="M494,462 v-30 h-28 v30 M494,432 v-44 M494,394 q-4,-3 -3,-10" stroke="#a5735a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M462,430 h34" stroke="#c08a6a" stroke-width="5" stroke-linecap="round"/>', '<path d="M468,440 l4,6 m0,-6 l-4,6 M478,440 v6" stroke="#f0e0c8" stroke-width="1.4"/>'],
+    door: ['', '<path d="M234,452 h8" stroke="#e9c46a" stroke-width="2"/>'],
+    pot: ['<path d="M640,380 q-2,-24 4,-24 h34 q6,0 4,24 Z" fill="#b8693f"/><path d="M640,362 q-9,2 -7,9 M682,362 q9,2 7,9" stroke="#8d4d2d" stroke-width="3" fill="none"/><path d="M648,362 q-1,8 1,14" stroke="#e3a57a" stroke-width="2.4" fill="none"/>', '<path d="M640,356 q21,-11 42,0 Z" fill="#cf7f50"/><circle cx="661" cy="348" r="3" fill="#8d4d2d"/>'],
+    frame: ['<rect x="424" y="286" width="42" height="50" fill="#a89f88" opacity=".5"/><rect x="424" y="286" width="42" height="50" fill="none" stroke="#8a6a3f" stroke-width="5"/>', '<circle cx="445" cy="314" r="7" fill="#7b5673" opacity=".85"/><path d="M445,307 q1,-5 6,-6" stroke="#7f8a4a" stroke-width="1.6" fill="none"/>'],
+    stair: ['<path d="M188,470 h44 v-4 h-44 Z M172,474 h60 v-4 h-60 Z" fill="#a39c8c"/>', '<path d="M198,466 q12,4 24,0" stroke="#7d7666" stroke-width="2" fill="none"/>'],
+    buttons: ['<path d="M386,346 v-20 q0,-3 3,-3 h16 q3,0 3,3 v20 Z" fill="#cfe3e4" opacity=".5"/>' + rep(9, function (i) { return '<circle cx="' + (390 + (i % 4) * 4.6) + '" cy="' + (343 - Math.floor(i / 4) * 5) + '" r="2.5" fill="' + ["#b0705f", "#3d6f8e", "#e6dfc6", "#6e8a6d", "#5c4a5f"][i % 5] + '"/>'; }), '<circle cx="411" cy="344" r="2" fill="#e9c46a"/>'],
+    ember: ['<ellipse class="glowpulse" cx="652" cy="434" rx="8" ry="5" fill="#ef8a43"/>', '<ellipse class="glowpulse" cx="668" cy="435" rx="6" ry="4" fill="#f0a35a"/>'],
+    lantern: ['<path d="M200,322 q10,-8 20,2" stroke="#2c3336" stroke-width="2.6" fill="none"/><circle cx="202" cy="340" r="34" fill="url(#ig-glow)" opacity=".75"/><path d="M194,330 h16 l3,20 h-22 Z" fill="#f4d58a" stroke="#2c3336" stroke-width="2"/>', '<path d="M192,330 q3,10 -1,20 h5 q3,-10 1,-20 Z M212,330 q-3,10 1,20 h-5 q-3,-10 -1,-20 Z" fill="#7b2f3a"/>'],
+    frog: ['<path d="M150,472 q-1,-12 10,-12 q11,0 10,12 Z" fill="#6f8f4a"/><circle cx="155" cy="460" r="3.4" fill="#6f8f4a"/><circle cx="165" cy="460" r="3.4" fill="#6f8f4a"/><circle cx="155" cy="459.6" r="1.4" fill="#1d2a30"/><circle cx="165" cy="459.6" r="1.4" fill="#1d2a30"/>', '<path d="M136,473 q-1,-8 6,-8 q7,0 6,8 Z" fill="#86a559"/><circle cx="139" cy="465" r="2" fill="#86a559"/><circle cx="145" cy="465" r="2" fill="#86a559"/>'],
+    clock: ['<circle cx="286" cy="300" r="20" fill="#eeeadb" stroke="#7b4a37" stroke-width="5"/>' + rep(13, function (i) { var a = i / 13 * 6.283; return '<circle cx="' + (286 + Math.sin(a) * 13.5).toFixed(1) + '" cy="' + (300 - Math.cos(a) * 13.5).toFixed(1) + '" r="1.1" fill="#3b2a22"/>'; }) + '<path d="M286,300 l6,5" stroke="#3b2a22" stroke-width="2.4" stroke-linecap="round"/><path class="minute" d="M286,300 v-11" stroke="#3b2a22" stroke-width="1.8" stroke-linecap="round"/>', '<circle cx="286" cy="300" r="2.4" fill="#a5483a"/>'],
+    rack: ['<path d="M244,346 h30 v26 h-30 Z" fill="#7d5a3c"/><path d="M248,350 l3,-14 l14,3 l-2,11 M256,352 l6,-16 l11,5 l-4,11" fill="#f6f3e4" stroke="#b7ab8b" stroke-width="1"/><path d="M244,354 h30 v18 h-30 Z" fill="#94704c"/>', '<rect x="252" y="360" width="14" height="6" fill="#e3c67e"/>']
+  };
+
+  function keeper() {
+    return '<g id="ig-keeper"><g class="kbody">' +
+      '<path d="M-17,0 L-13,-52 Q0,-60 14,-52 L18,0 Z" fill="#2f5a62"/><path d="M0,-52 V-4" stroke="#22444b" stroke-width="1.6"/><path d="M-12,-54 q13,9 26,0 l1,7 q-14,8 -28,0 Z" fill="#d9a441"/>' +
+      '<circle cx="1" cy="-66" r="12" fill="#a9764f"/><path d="M-12,-65 C-15,-84 17,-84 14,-65 C8,-74 -4,-74 -12,-65 Z" fill="#2a2320"/><circle cx="-3" cy="-65" r="1.5" fill="#1c1512"/><circle cx="6" cy="-65" r="1.5" fill="#1c1512"/>' +
+      '<g class="arm rest"><path d="M-12,-46 L-18,-24 M13,-46 L20,-24" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/></g>' +
+      '<g class="arm sweep"><path d="M-12,-46 L10,-34 M13,-46 L22,-34" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/><path d="M24,-62 L32,-6" stroke="#b08a55" stroke-width="3"/><path d="M25,-8 h14 l5,9 h-22 Z" fill="#c9a86a"/></g>' +
+      '<g class="arm light"><path d="M-12,-46 L-18,-24 M13,-46 L28,-62" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/><path d="M29,-64 l5,-10" stroke="#e6dfc6" stroke-width="2"/><circle cx="35" cy="-77" r="3.4" fill="#f6c46a"/></g>' +
+      '<g class="arm cook"><path d="M-12,-46 L-18,-24 M13,-46 L30,-42" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/><path d="M30,-46 v18" stroke="#8a6a4a" stroke-width="2.6"/></g>' +
+      '<g class="arm sing"><path d="M-12,-46 L-30,-58 M13,-46 L32,-58" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/><ellipse cx="2" cy="-59" rx="2.8" ry="3.4" fill="#4a2420"/><path class="note n1" d="M22,-84 v-14 l9,3 M22,-84 a3,2.4 0 1 1 -1,-1" stroke="#f0e6c4" stroke-width="2" fill="#f0e6c4"/><path class="note n2" d="M-22,-90 v-13 l8,3 M-22,-90 a3,2.4 0 1 1 -1,-1" stroke="#f0e6c4" stroke-width="2" fill="#f0e6c4"/></g>' +
+      '<g class="arm write"><path d="M-12,-46 L-4,-30 M13,-46 L28,-40" stroke="#2f5a62" stroke-width="7" stroke-linecap="round"/></g>' +
+      "</g></g>";
+  }
+
+  function build(node) {
+    el = node;
+    var stars = rep(70, function (i) { return '<circle cx="' + (-500 + r1(i, 1) * 1800).toFixed(0) + '" cy="' + (-420 + r1(i, 2) * 720).toFixed(0) + '" r="' + (0.7 + r1(i, 3) * 1.1).toFixed(1) + '"/>'; });
+    var town = rep(17, function (i) {
+      var x = -150 + i * 19, h = 10 + r1(i, 5) * 20, w = 15 + r1(i, 6) * 7;
+      return '<path d="M' + x + "," + 438 + " v" + (-h).toFixed(0) + " l" + (w / 2).toFixed(0) + ",-8 l" + (w / 2).toFixed(0) + ",8 v" + h.toFixed(0) + ' Z"/>' + (r1(i, 7) > .35 ? '<rect class="tw" x="' + (x + 5) + '" y="' + (438 - h * .7).toFixed(0) + '" width="4" height="5"/>' : "");
+    }) + '<path d="M58,438 v-46 l6,-16 l6,16 v46 Z"/>';
+    var tufts = rep(60, function (i) { var x = -480 + i * 32 + r1(i, 8) * 20, y = 474 + r1(i, 9) * 26; return x > 172 && x < 740 && y < 490 ? "" : '<path d="M' + x.toFixed(0) + "," + y.toFixed(0) + " q-3,-10 -6,-14 M" + x.toFixed(0) + "," + y.toFixed(0) + " q0,-12 1,-18 M" + x.toFixed(0) + "," + y.toFixed(0) + ' q4,-9 8,-12"/>'; });
+    var rain = rep(90, function (i) { var x = -500 + r1(i, 11) * 1800, y = -500 + r1(i, 12) * 1000; return "M" + x.toFixed(0) + "," + y.toFixed(0) + " l-5,24 "; });
+    var ribs = rep(27, function (i) { return "M" + (270 + i * 15.6 - (i - 13) * .4).toFixed(0) + ",146 L" + (212 + i * 19.9).toFixed(0) + ",254 "; });
+    var dirt = rep(26, function (i) { return '<ellipse cx="' + (250 + r1(i, 14) * 440).toFixed(0) + '" cy="' + (458 + r1(i, 15) * 4).toFixed(0) + '" rx="' + (1.4 + r1(i, 16) * 2.6).toFixed(1) + '" ry="1.3"/>'; }) + '<path d="M330,460 q8,-9 15,-2 q-7,5 -15,2 Z M548,460 q8,-9 15,-2 q-7,5 -15,2 Z M690,461 q-2,-10 -12,-6 q2,7 12,6 Z"/>';
+    el.innerHTML =
+      '<svg id="ig-svg" viewBox="0 60 760 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your house at the edge of the town, cut away so that you can see inside">' +
+      '<defs><linearGradient id="ig-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset=".62" class="s1"/><stop offset="1" class="s2"/></linearGradient>' +
+      '<radialGradient id="ig-glow"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/><stop offset=".35" stop-color="#fbc266" stop-opacity=".42"/><stop offset="1" stop-color="#f3a84a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="ig-spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7cf80" stop-opacity=".55"/><stop offset="1" stop-color="#f7cf80" stop-opacity="0"/></linearGradient><clipPath id="ig-in"><path d="M236,252 H706 V464 H236 Z"/></clipPath></defs>' +
+      '<rect x="-1500" y="-900" width="3800" height="1400" fill="url(#ig-sky)"/><g class="stars" fill="#f4f1de">' + stars + "</g>" +
+      '<g id="ig-moon" transform="translate(112,140)"></g><g class="clouds"></g>' +
+      '<path class="h1" d="M-1500,430 C-900,340 -500,400 -200,392 C40,384 120,340 300,356 C520,372 640,330 860,350 C1100,372 1500,330 2300,400 V700 H-1500 Z"/>' +
+      '<g class="town">' + town + "</g>" +
+      '<path class="h2" d="M-1500,452 C-800,420 -300,440 0,440 C200,440 500,424 900,432 C1300,440 1700,410 2300,440 V700 H-1500 Z"/>' +
+      '<g class="rainfall"><path d="' + rain + '"/></g><g class="noise"></g>' +
+      '<g class="tree"><path d="M796,480 C800,420 790,380 800,330" stroke-width="13"/><path d="M798,390 C780,360 768,350 760,330 M799,370 C820,340 828,330 842,318" stroke-width="7"/><g class="leaves"><ellipse cx="800" cy="292" rx="62" ry="40"/><ellipse cx="756" cy="318" rx="36" ry="25"/><ellipse cx="848" cy="306" rx="38" ry="27"/></g></g>' +
+      '<path class="ground" d="M-1500,470 C-700,462 0,474 230,470 H712 C1000,474 1700,460 2300,470 V2600 H-1500 Z"/>' +
+      '<path class="path" d="M232,471 C190,474 120,478 60,496 C10,512 -60,540 -160,600 L-70,600 C-10,556 50,520 100,506 C150,492 200,484 236,484 Z"/>' +
+      '<g class="tufts">' + tufts + "</g>" +
+      '<g class="fence"><path d="M-300,452 H52 M-300,464 H52"/>' + rep(15, function (i) { return '<path d="M' + (-290 + i * 24) + ',444 v32"/>'; }) + '<path d="M56,436 v44 M112,436 v44" stroke-width="6"/><path d="M58,446 L88,452 M58,470 L88,478 M88,448 v34" /></g>' +
+      /* house */
+      '<path d="M640,150 v-44 h34 v44 Z" class="stack"/><path d="M634,106 h46 v-8 h-46 Z" class="stack2"/><g class="smoke"><path d="M657,94 q-14,-16 0,-30 q14,-16 0,-34 q-12,-14 2,-30"/></g>' +
+      '<rect class="wall" x="236" y="250" width="470" height="214"/><path class="wallshade" d="M236,250 H706 V268 H236 Z"/>' +
+      '<path class="crack" d="M690,280 q-10,2 -9,12 q-8,-12 -12,-1 q2,8 8,12 q-6,10 4,15"/>' +
+      /* window */
+      '<rect x="500" y="290" width="96" height="86" class="pane"/><path d="M500,290 h96 v86 h-96 Z M548,290 v86 M500,333 h96" class="sash"/><path d="M492,378 h112" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>' +
+      '<g class="shelf"><path d="M306,349 H420" stroke="#7d5a3c" stroke-width="6" stroke-linecap="round"/></g><g class="onwall"></g>' +
+      /* stove */
+      '<path d="M650,254 h16 v122 h-16 Z" fill="#3a4346"/><path d="M628,384 h64 v72 h-64 Z M622,378 h76 v9 h-76 Z M634,456 h8 v7 h-8 Z M680,456 h8 v7 h-8 Z" fill="#2c3538"/><rect x="640" y="414" width="40" height="28" rx="3" fill="#161c1e"/><g class="fire"><path d="M644,440 q4,-16 10,-10 q2,-14 9,-8 q8,-2 6,8 q8,-2 7,10 Z" fill="#ee8c3e"/><path d="M652,440 q3,-9 7,-6 q5,-4 8,6 Z" fill="#f8d27a"/></g><g class="pots"><path d="M644,380 v-14 h34 v14 Z" fill="#56666a"/></g><g class="steam"><path d="M654,352 q-6,-9 0,-17 M664,350 q6,-9 0,-18 M672,352 q-5,-8 1,-15"/></g><g class="stove-gifts"></g>' +
+      /* armchair and table */
+      '<path d="M562,462 v-46 q0,-32 32,-32 q32,0 32,32 v46 Z" fill="#7a4a42"/><path d="M556,462 v-30 q0,-8 8,-8 q8,0 8,8 v4 h44 v-4 q0,-8 8,-8 q8,0 8,8 v30 Z" fill="#91594e"/><g class="chair-gifts"></g>' +
+      '<path d="M344,462 v-32 h28 v32 M344,430 v-46" stroke="#6b4a33" stroke-width="5" fill="none" stroke-linecap="round"/><g class="chair2"></g>' +
+      '<path d="M374,416 H476 M386,418 V462 M464,418 V462" stroke="#8a5f3e" stroke-width="7" stroke-linecap="round"/><g class="food"></g><g class="tabletop"></g>' +
+      '<g class="lampbody"><path d="M388,413 h14 l-3,-8 h-8 Z M392,405 v-6 h6 v6" fill="#a3823f"/><path d="M389,399 q-2,-14 6,-20 q8,6 6,20 Z" class="chimneyglass"/></g>' +
+      '<g class="floorstuff"></g><g class="dirt">' + dirt + "</g>" +
+      '<rect x="230" y="462" width="482" height="8" class="boards"/><g class="under"></g>' +
+      '<rect class="dark" x="236" y="250" width="470" height="212"/>' +
+      '<g clip-path="url(#ig-in)"><g class="glow one"><circle cx="395" cy="388" r="150" fill="url(#ig-glow)"/></g><g class="glow all"><circle cx="395" cy="388" r="170" fill="url(#ig-glow)"/><circle cx="300" cy="300" r="120" fill="url(#ig-glow)"/><circle cx="480" cy="292" r="130" fill="url(#ig-glow)"/><circle cx="640" cy="310" r="140" fill="url(#ig-glow)"/></g><g class="glow fireglow"><circle cx="660" cy="430" r="90" fill="url(#ig-glow)"/></g></g>' +
+      '<g class="flames"><path class="fl one" d="M395,397 q-4,-6 0,-13 q4,7 0,13 Z"/><g class="fl all"><path d="M300,284 v-20 M480,280 v-16 M618,284 v-20" stroke="#6b4a33" stroke-width="2" fill="none"/><circle cx="300" cy="288" r="5"/><circle cx="480" cy="284" r="5"/><circle cx="618" cy="288" r="5"/></g></g>' +
+      '<g class="spill"><path d="M236,470 H706 L790,560 H140 Z" fill="url(#ig-spill)"/></g>' +
+      /* shell */
+      '<path class="shell" d="M228,250 h10 v90 h-10 Z M704,250 h10 v216 h-10 Z"/><g class="doorleaf"><path d="M229,342 h9 v120 h-9 Z"/><path class="ajar" d="M229,342 l-26,8 v118 l26,-6 Z"/><circle cx="209" cy="410" r="2.6" fill="#d9b765"/></g>' +
+      '<path class="roof" d="M196,258 L262,142 H680 L746,258 Z"/><path class="ribs" d="' + ribs + '"/><path class="eave" d="M192,258 H750"/>' +
+      '<g class="outside"></g><g class="letters"></g><g class="cat"></g><g class="crowd"></g><g class="guest"></g>' + keeper() +
+      '<g class="fog"><path d="M-1500,430 q200,-30 400,0 t400,0 t400,0 t400,0 t400,0 t400,0 t400,0 t400,0 V500 H-1500 Z"/></g>' +
+      "</svg>";
+    if (!root.matchMedia || !reduced.matches) el.classList.add("moves");
+  }
+
+  /* Seen from Pretoria the growing Moon is lit on the left. */
+  function moon(m) {
+    var r = 25, a = m.angle % 360, k = Math.cos(a * Math.PI / 180), wax = a < 180, rx = Math.abs(k) * r;
+    var outer = wax ? "0" : "1", inner = (k > 0) === wax ? "1" : "0";
+    var d = "M0," + -r + " A" + r + "," + r + " 0 0 " + outer + " 0," + r + " A" + rx.toFixed(2) + "," + r + " 0 0 " + inner + " 0," + -r + " Z";
+    $("#ig-moon").innerHTML = '<circle r="' + (r + 26) + '" class="halo" opacity="' + (m.lit * .16).toFixed(2) + '"/><circle r="' + r + '" class="moondark"/><path d="' + d + '" class="moonlit"/>';
+  }
+  function sky(sk) {
+    ["small", "dawn", "day", "dusk", "night"].forEach(function (p) { document.body.classList.toggle("part-" + p, sk.part === p); });
+    ["rain", "storm", "wind", "fog", "cloud"].forEach(function (w) { el.classList.toggle("w-" + w, sk.tags.indexOf(w) >= 0); });
+    moon(sk.moon);
+    var n = sk.tags.indexOf("cloud") >= 0 || sk.tags.indexOf("storm") >= 0 ? 7 : sk.tags.indexOf("clear") >= 0 ? 0 : 3;
+    $(".clouds").innerHTML = rep(n, function (i) {
+      var x = -260 + i * 210 + r1(i, 21) * 90, y = 60 + r1(i, 22) * 150, s = .8 + r1(i, 23) * .8;
+      return '<g transform="translate(' + x.toFixed(0) + "," + y.toFixed(0) + ") scale(" + s.toFixed(2) + ')"><path d="M-80,12 C-84,-6 -56,-12 -46,-8 C-38,-30 0,-32 10,-12 C26,-24 58,-14 54,2 C78,0 84,12 72,14 Z"/></g>';
+    });
+  }
+  function gifts(s) {
+    function g(k) { var n = s.gifts[k]; return n ? '<g class="gift g-' + k + '">' + GIFT[k][0] + (n > 1 ? GIFT[k][1] : "") + "</g>" : ""; }
+    $(".onwall").innerHTML = ["mark", "frame", "clock", "rack", "spoon", "wishes", "hush", "buttons", "curtain", "pebbles"].map(g).join("");
+    $(".stove-gifts").innerHTML = g("ember") + g("pot"); $(".chair-gifts").innerHTML = g("blanket"); $(".chair2").innerHTML = g("chair");
+    $(".tabletop").innerHTML = g("salt") + g("pen"); $(".floorstuff").innerHTML = g("sand") + g("water"); $(".under").innerHTML = g("cool") + g("door");
+    $(".outside").innerHTML = g("stair") + g("chime") + g("lantern") + g("frog") + g("vane");
+    el.classList.toggle("greendoor", !!s.gifts.door); el.classList.toggle("haspot", !!s.gifts.pot);
+    el.classList.toggle("nominute", s.gifts.clock > 1);
+  }
+  var CATS = [null, [8, 446, .8], [66, 484, 1], [56, 436, 1], [212, 470, 1], [262, 462, 1], [520, 462, 1], [594, 424, 1], [604, 424, 1]];
+  function cat(n, away) {
+    var a = CATS[Math.min(n, 8)];
+    $(".cat").innerHTML = a ? '<g transform="translate(' + a[0] + "," + a[1] + ") scale(" + a[2] + ')">' + (n >= 6
+      ? '<path d="M-20,0 q-4,-16 14,-17 q22,-1 22,17 Z" fill="#3a3230"/><circle cx="-12" cy="-11" r="7" fill="#3a3230"/><path d="M-18,-15 l1,-7 l5,4 M-9,-17 l5,-5 l0,8" fill="#3a3230"/><path d="M14,-3 q10,-2 6,-10" stroke="#3a3230" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-16,-11 h3 M-10,-11 h3" stroke="#d9b765" stroke-width="1.2"/>'
+      : '<path d="M-9,0 q-3,-20 5,-24 q12,2 11,24 Z" fill="#3a3230"/><circle cx="-3" cy="-27" r="7" fill="#3a3230"/><path d="M-9,-30 l0,-8 l6,4 M-1,-33 l5,-5 l1,9" fill="#3a3230"/><path d="M7,-2 q12,0 8,-13" stroke="#3a3230" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-28" r="1.2" fill="#e9c46a"/><circle cx="-1" cy="-28" r="1.2" fill="#e9c46a"/>') + "</g>" : "";
+  }
+  var STAND = { sweep: 330, light: 368, cook: 606, sing: 518, sit: 594, write: 356, door: 262, rest: 520, step: 178 };
+  function pose(name, x) {
+    var k = $("#ig-keeper"), y = 462;
+    k.setAttribute("class", "p-" + name);
+    if (name === "sit") y = 446; if (x === STAND.step) y = 472; if (name === "write") y = 450;
+    k.style.transform = "translate(" + (x == null ? STAND[name] || STAND.rest : x) + "px," + y + "px)";
+  }
+  function noise(n) {
+    $(".noise").innerHTML = rep(Math.max(0, n - 2), function (i) { var r = 262 + i * 34; return '<path style="animation-delay:' + (-i * .7) + 's" d="M' + (471 - r) + ",452 A" + r + "," + (r * .92).toFixed(0) + " 0 0 1 " + (471 + r) + ',452"/>'; });
+    /* unanswered paper drifts up around the table */
+    $(".letters").innerHTML = rep(Math.max(0, Math.min(8, n - 2)), function (i) { var x = [420, 356, 448, 520, 300, 478, 540, 396][i], y = i < 1 ? 409 : 459 - (i % 2) * 2; return '<path transform="translate(' + x + "," + y + ") rotate(" + ((r1(i, 31) - .5) * 24).toFixed(0) + ')" d="M-9,0 h18 l2,-7 h-18 Z" fill="#f3efdf" stroke="#b9ae90" stroke-width=".8"/>'; });
+  }
+  function food(done) {
+    var h = "";
+    if (done.indexOf("bread") >= 0) h += '<path d="M448,412 q-2,-15 13,-15 q15,0 13,15 Z" fill="#c98f4e"/><path d="M455,403 l5,-4 M463,403 l5,-4" stroke="#f0d5a0" stroke-width="1.8"/>';
+    if (done.indexOf("sweet") >= 0) h += '<path d="M406,412 h26 l-4,-9 h-18 Z" fill="#e8c9b8"/><path d="M409,403 q10,-12 20,0 Z" fill="#c26a6a"/><circle cx="419" cy="395" r="2.6" fill="#a5303a"/>';
+    if (done.indexOf("soup") >= 0) h += '<path d="M354,412 h0 M430,412 q-9,0 -10,-9 h22 q-1,9 -12,9 Z" fill="#dfe6da"/>';
+    $(".food").innerHTML = h;
+  }
+  function guest(ids, how) {
+    var g = $(".guest");
+    if (!ids || !ids.length) { g.innerHTML = ""; return; }
+    g.innerHTML = ids.map(function (id, i) {
+      var small = { gullop: 1, emberly: 1 }[id], x = id === "emberly" ? 540 : ids.length > 1 ? 300 + i * 172 : 318, y = id === "gullop" ? 412 : 462;
+      if (id === "gullop") x = 424; if (id === "ferrow") x = ids.length > 1 ? x : 330;
+      return '<g transform="translate(' + x + "," + y + ')"><g class="arriving a-' + IG.byId[id].kind + '" style="animation-delay:' + i * .4 + 's"><g class="idle a-' + IG.byId[id].kind + '">' + (small ? '<g transform="scale(' + (id === "gullop" ? .62 : .9) + ')">' : "<g>") + IG.FIG[id]() + "</g></g></g></g>";
+    }).join("");
+  }
+  /* everyone, on the last night */
+  function crowd(ids) {
+    /* a few have their own favourite spot; everybody else spreads out, leaving the cat its chair */
+    var own = { ferrow: [128, 478, .95], undermarrow: [433, 474, .5], lull: [548, 372, .5], gullop: [404, 412, .45], emberly: [664, 472, .5], fennimoth: [204, 332, .5], mim: [214, 474, .6], averill: [76, 500, .72] };
+    var room = [[330, 462, .74], [476, 462, .74], [528, 462, .72], [294, 462, .7], [668, 462, .72], [402, 464, .7], [44, 492, .74], [365, 466, .62], [500, 466, .62], [446, 466, .62], [104, 506, .76], [10, 478, .7], [160, 500, .74], [264, 494, .78], [340, 500, .78], [420, 502, .78], [500, 500, .78]], at = {}, n = 0;
+    ids.forEach(function (id) { at[id] = own[id] || room[n++ % room.length]; });
+    var order = ids.slice().sort(function (a, b) { return at[a][1] - at[b][1] || at[b][2] - at[a][2]; });
+    $(".crowd").innerHTML = order.map(function (id, i) { var a = at[id]; return '<g transform="translate(' + a[0] + "," + a[1] + ") scale(" + a[2] + ')"><g class="arriving a-' + IG.byId[id].kind + '" style="animation-delay:' + (i % 6) * .12 + 's">' + IG.FIG[id]() + "</g></g>"; }).join("");
+  }
+  function lit(done) {
+    var all = done.indexOf("lamps") >= 0, one = done.indexOf("onelamp") >= 0;
+    el.classList.toggle("lit-all", all); el.classList.toggle("lit-one", one && !all);
+    el.classList.toggle("swept", done.indexOf("floor") >= 0);
+    el.classList.toggle("sweptstep", done.indexOf("step") >= 0);
+    el.classList.toggle("cooking", ["soup", "bread", "sweet"].some(function (t) { return done.indexOf(t) >= 0; }));
+  }
+  IG.scene = { build: build, sky: sky, gifts: gifts, cat: cat, pose: pose, noise: noise, food: food, guest: guest, crowd: crowd, lit: lit, STAND: STAND };
+})(window);
+</script>
+<script>
+/* Optional, off until asked for. Everything is made in the browser; there are no sound files. */
+(function (root) {
+  "use strict";
+  var IG = root.IG = root.IG || {}, ctx, master, air, airF, hum, humG, on = false, SC = [0, 2, 4, 7, 9, 12, 14, 16];
+  function start() {
+    var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return false;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    var len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
+    for (i = 0; i < 4000; i++) { var k = i / 4000; d[i] = d[i] * k + d[len - 4000 + i] * (1 - k); }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = (len - 4000) / ctx.sampleRate;
+    airF = ctx.createBiquadFilter(); airF.type = "lowpass"; airF.frequency.value = 500; air = ctx.createGain(); air.gain.value = .1;
+    src.connect(airF); airF.connect(air); air.connect(master); src.start();
+    hum = ctx.createOscillator(); hum.type = "triangle"; hum.frequency.value = 73.4; humG = ctx.createGain(); humG.gain.value = 0; hum.connect(humG); humG.connect(master); hum.start();
+    return true;
+  }
+  function set(v) {
+    if (v && !ctx && !start()) return on = false;
+    on = v; if (!ctx) return on;
+    if (v) ctx.resume();
+    master.gain.setTargetAtTime(v ? .8 : 0, ctx.currentTime, .3);
+    return on;
+  }
+  function weather(sk, noise) {
+    if (!ctx || !sk) return; var t = sk.tags, r = t.indexOf("rain") >= 0, w = t.indexOf("wind") >= 0;
+    air.gain.setTargetAtTime(r ? .22 : w ? .2 : .07, ctx.currentTime, 1.5); airF.frequency.setTargetAtTime(r ? 2600 : w ? 700 : 380, ctx.currentTime, 1.5);
+    humG.gain.setTargetAtTime(Math.max(0, noise - 3) * .008, ctx.currentTime, 1.5);
+  }
+  function tone(f, at, dur, vol, type) {
+    if (!on) return; var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  function n(i, base) { return (base || 220) * Math.pow(2, (SC[((i % 8) + 8) % 8]) / 12); }
+  var TUNE = { oldsong: [0, 2, 3, 2, 4, 3, 1, 0], silly: [4, 4, 6, 4, 7, 6, 4, 5, 2], hum: [0, 1, 0, 2, 1, 0] };
+  function task(tag) {
+    if (TUNE[tag]) TUNE[tag].forEach(function (k, i) { tone(n(k, tag === "hum" ? 146.8 : 293.7), i * (tag === "silly" ? .17 : .38), tag === "silly" ? .3 : .8, .07, "triangle"); });
+    else tone(n({ floor: 1, step: 2, onelamp: 5, lamps: 7, soup: 0, bread: 3, sweet: 6, window: 4, hearth: 0 }[tag] || 0, 293.7), 0, .9, .05);
+  }
+  function arrive(kind) {
+    var b = { river: 146.8, wind: 293.7, ancestor: 196, god: 392 }[kind];
+    [0, 2, 3, 5].forEach(function (k, i) { tone(n(k, b), i * .16, 2.2, .055, kind === "ancestor" ? "triangle" : "sine"); });
+  }
+  IG.sound = { set: set, weather: weather, task: task, arrive: arrive, isOn: function () { return on; }, hush: function (p) { if (ctx) { p ? ctx.suspend() : on && ctx.resume(); } } };
+})(window);
+</script>
+<script>
+/* The screens. Everything shown is worked out from the save, so you can stop anywhere and come back to the same place. */
+(function () {
+  "use strict";
+  var IG = window.IG, E = IG.engine, S = IG.scene, KEY = "invitation-game-1", s, page, bar, lastPhase, canSave = true;
+  var LIKES = { floor: "a swept floor", step: "a clean step", onelamp: "one low lamp", lamps: "every lamp lit", soup: "soup", bread: "bread", sweet: "something sweet", oldsong: "an old song", silly: "a silly song", hum: "humming", still: "someone sitting still", dust: "an unswept floor", dark: "an unlit house", idle: "an evening left unfinished",
+    salt: "the salt dish", frog: "the frog", stair: "the extra stair", chime: "the chime of keys", water: "the full basin", door: "the good door", buttons: "the button jar", blanket: "the blanket", cool: "the cold place under the floor", sand: "the line of sand", ember: "the coal that won't go out", frame: "the empty frame", wishes: "the jar of wishes", mark: "the blue line", vane: "the weathercock", spoon: "the spoon", chair: "the second chair", lantern: "the lantern", pot: "the copper pot", curtain: "the curtain", rack: "the letter rack" };
+
+  function h(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "on") n.addEventListener("click", attrs[k]); else if (k === "html") n.innerHTML = attrs[k]; else if (attrs[k] != null && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? "" : attrs[k]); });
+    [].concat(kids == null ? [] : kids).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c.replace(/'/g, "’")) : c); });
+    return n;
+  }
+  function P(t, cls) { return t == null ? null : h("p", { "class": cls }, t); }
+  function B(t, fn, cls) { return h("button", { type: "button", "class": cls || "go", on: fn }, t); }
+  /* the buttons for a page: they stay at the bottom edge, so there is always something in view to press */
+  function act() { return h("div", { "class": "act" }, [].slice.call(arguments).concat(h("button", { type: "button", "class": "more", on: function () { var a = page.querySelector(".act"); scroller().scrollBy({ top: Math.max(120, a.getBoundingClientRect().top - (scroller() === window ? document.getElementById("scene").offsetHeight : 0) - 60) }); } }, "More below \u2193"))); }
+  function scroller() { var p = document.getElementById("panel"); return getComputedStyle(p).overflowY === "auto" ? p : window; }
+  /* say so when there are words hidden under the buttons */
+  function cue() {
+    var a = page.querySelector(".act"), p = scroller(), d = document.documentElement; if (!a) return;
+    var left = p === window ? d.scrollHeight - innerHeight - window.scrollY : p.scrollHeight - p.clientHeight - p.scrollTop;
+    a.classList.toggle("hidden-below", left > 24);
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); canSave = true; } catch (e) { canSave = false; } }
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(KEY)); return o && o.v === 1 && o.guests && o.night > 0 ? o : null; } catch (e) { return null; }
+  }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function names(ids) { var a = ids.map(function (i) { return IG.byId[i].name; }); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+  /* bring something up from behind the buttons */
+  function near(q) {
+    var n = page.querySelector(q), a = page.querySelector(".act"); if (!n || !a) return;
+    var d = n.getBoundingClientRect().bottom + 14 - a.getBoundingClientRect().top; if (d > 0) scroller().scrollBy(0, d);
+    cue();
+  }
+
+  /* ---------- drawing */
+  function paintScene() {
+    if (s.sky) { S.sky(s.sky); IG.sound.weather(s.sky, s.noise); }
+    S.gifts(s); var party = s.phase === "ended" || (s.phase === "finale" && s.fstep > 1);
+    S.cat(party ? 8 : s.cat); S.noise(s.noise); S.lit(party ? ["lamps", "floor", "step", "bread"] : s.done); S.food(s.done);
+    var r = s.result, here = s.phase === "visit" && s.shown && r;
+    if (s.phase === "ended") S.crowd(s.gathered || []); else if (s.phase === "finale") S.crowd(finaleSoFar()); else S.crowd([]);
+    S.guest(here && r.id && (r.type === "called" || r.type === "uncalled" || r.type === "duet" || r.type === "post") ? [r.id].concat(r.id2 || []) : null);
+    if (s.phase === "letter") S.pose("write");
+    else if (s.phase === "visit") S.pose(here && r.id && s.guests[r.id] ? "rest" : "sit");
+    else if (s.phase === "finale" || s.phase === "ended") S.pose(s.fstep > 5 || s.phase === "ended" ? "rest" : "write", s.fstep > 5 || s.phase === "ended" ? 246 : null);
+    else if (s.phase === "prepare" && s.lastTask) S.pose(s.lastTask[0], s.lastTask[1] === "step" ? S.STAND.step : null);
+    else S.pose("rest");
+  }
+  function skyLine() {
+    var k = s && s.sky; bar.sky.textContent = "";
+    if (!k) return;
+    bar.sky.appendChild(h("span", {}, k.clock));
+    bar.sky.appendChild(h("span", {}, k.moon.name));
+    bar.sky.appendChild(h("span", {}, k.weather ? k.weather.words + (k.clock === "test" ? "" : ", " + k.weather.temp + "°") : "weather out of reach"));
+  }
+  function show(kids, focus) {
+    page.textContent = ""; [].concat(kids).forEach(function (k) { if (k) page.appendChild(k); });
+    var fresh = lastPhase !== s.phase + (s.shown || "") + (s.fstep || "") + s.night; lastPhase = s.phase + (s.shown || "") + (s.fstep || "") + s.night;
+    page.classList.remove("in"); if (fresh || focus) { void page.offsetWidth; page.classList.add("in"); document.getElementById("panel").scrollTop = 0; if (s.phase !== "title") window.scrollTo(0, 0); page.focus({ preventScroll: true }); }
+    cue();
+  }
+  function render() {
+    skyLine(); paintScene();
+    document.body.setAttribute("data-phase", s.phase);
+    ({ title: title, prepare: prepare, letter: letter, visit: visit, morning: morning, finale: finale, ended: ended })[s.phase]();
+  }
+  function to(fn) { return function () { fn(); save(); render(); }; }
+
+  /* ---------- title */
+  function title() {
+    var old = load();
+    show([h("h1", {}, "The Invitation Game"),
+      P("You can't make a guest come. You can sweep, and light a lamp, and put something on the stove, and say that the door's open."),
+      P("Then it's up to them."),
+      P("The hour, the Moon and the weather are the real ones over Pretoria East. There's no score and no hurry, and your place is always kept.", "small"),
+      act(old ? B("Go back to your house", function () { s = old; render(); }) : B("Open the house", evening),
+      old ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft") : null)]);
+  }
+  function fresh() { s = E.newGame(Date.now() ^ (Math.random() * 1e9)); s.night = 0; evening(); }
+  function evening() {
+    page.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+    var slow = setTimeout(function () { var a = page.querySelector(".act"); if (a) a.appendChild(P("Looking up at the sky\u2026", "small")); }, 350);
+    IG.sky.read().then(function (sk) {
+      clearTimeout(slow);
+      s.sky = sk; s.shown = false; s.lastTask = null; s.open = null; s.draft = null; E.beginNight(s, sk); save(); render();
+    });
+  }
+
+  /* ---------- getting ready */
+  function partLine() {
+    var k = s.sky, out = [];
+    if (k.part === "day") out.push("Out there it's still the middle of the day. The house keeps its own evening, but it's the daytime people who are on the road.");
+    else if (k.part === "dawn") out.push("Out there it's nearly morning. The house keeps its own evening, but it's the early people who are on the road.");
+    else if (k.part === "small") out.push("It's the small hours out there. Only certain people are on the road.");
+    if (!k.weather) out.push("You can't make out the weather from here tonight, so whoever travels by weather will be staying in.");
+    return out.length ? P(out.join(" "), "small") : null;
+  }
+  function prepare() {
+    var known = s.about.filter(function (id) { return E.guest(s, id).visits; }), left = s.hoursLeft, kids = [];
+    kids.push(P(s.opener, "opener"));
+    if (s.hint) kids.push(P(s.hint, "hint"));
+    if (s.night === 1 || (s.sky.part !== s.lastPart && !s.done.length)) kids.push(partLine());
+    if (!s.finale) {
+      var ul = h("ul", { "class": "signs" });
+      s.signs.filter(function (id) { return !E.guest(s, id).visits; }).forEach(function (id) {
+        /* a sign, then a second sign, and once you've watched them from the window, what you learned */
+        var x = IG.byId[id], L = s.learned[id], now = s.heard.indexOf(id) >= 0;
+        ul.appendChild(h("li", { "class": now ? "heard" : null }, L.taste && !now && L.seen % 3 === 2 ? h("em", {}, x.taste) : L.seen % 2 ? x.sign : x.sign2));
+      });
+      if (known.length) ul.appendChild(h("li", { "class": "known" }, "Out tonight, among people you know: " + names(known) + "."));
+      if (ul.children.length) kids.push(h("h2", {}, "Who's about"), ul);
+    }
+    if (s.night === 1 && !s.done.length) kids.push(P("Each job takes an hour. Different guests like different houses, so there's no right way to do it. Sitting by the window tells you more about who's out there.", "small"));
+    var acts = [];
+    acts.push(h("h2", {}, left ? (left === 1 ? "One hour left" : cap(["", "", "two", "three", "four"][left]) + " hours to get ready") : "The evening's ready"));
+    if (s.log.length) kids.push(h("div", { "class": "log" }, s.log.map(function (l) {
+      var x = l.notice && IG.byId[l.notice];
+      return h("div", {}, [P(l.did), x ? P(E.guest(s, x.id).visits ? "That's " + x.name + " out there, some way off, not in any hurry." : x.taste, "noticed") : null]);
+    })));
+    if (left) {
+      var row = h("div", { "class": "tasks" });
+      IG.TASKS.forEach(function (t) {
+        var free = t.options.some(function (o) { return E.canDo(s, o.tag); });
+        row.appendChild(h("button", { type: "button", "class": "task" + (s.open === t.id ? " open" : ""), "aria-expanded": s.open === t.id ? "true" : "false", disabled: !free, on: function () { s.open = s.open === t.id ? null : t.id; render(); var o = page.querySelector(".options button:not([disabled])"); if (o) { o.focus({ preventScroll: true }); } } }, t.label));
+      });
+      acts.push(row);
+      var t = IG.TASKS.filter(function (x) { return x.id === s.open; })[0];
+      if (t) acts.push(h("div", { "class": "options" }, t.options.map(function (o) {
+        return h("button", { type: "button", "class": "option", disabled: !E.canDo(s, o.tag), on: function () { E.doTask(s, o.tag); s.lastTask = [t.id, o.tag]; s.open = null; s.lastPart = s.sky.part; IG.sound.task(o.tag); save(); render(); page.focus({ preventScroll: true }); near(".log > div:last-child"); } }, [h("b", {}, o.label), h("span", {}, s.done.indexOf(o.tag) >= 0 ? "done" : o.hint)]);
+      })));
+    }
+    acts.push(B(left ? "Leave it there and sit down" : "Sit down at the table", to(function () { s.lastPart = s.sky.part; if (s.finale) { s.phase = "finale"; s.fstep = 0; } else { s.phase = "letter"; s.draft = { to: "any", about: E.truths(s)[0], close: "open" }; } }), left ? "soft" : "go"));
+    kids.push(act.apply(null, acts));
+    show(kids);
+  }
+
+  /* ---------- the letter */
+  function letter() {
+    var d = s.draft, truths = E.truths(s), whom = d.to === "any" ? "To whoever's passing," : IG.byId[d.to] ? "Dear " + IG.byId[d.to].name + "," : "To the " + { river: "rivers", wind: "winds", ancestor: "ancestors", god: "small gods" }[d.to] + ",";
+    function chips(list, key) {
+      return h("div", { "class": "chips", role: "group" }, list.map(function (o) {
+        return h("button", { type: "button", "class": "chip", "aria-pressed": d[key] === o[0] ? "true" : "false", on: function () { d[key] = o[0]; save(); render(); var n = page.querySelector('[data-k="' + key + "-" + o[0] + '"]'); if (n) n.focus({ preventScroll: true }); }, "data-k": key + "-" + o[0] }, o[1]);
+      }));
+    }
+    var known = E.met(s).filter(function (id) { return id !== "averill"; });
+    show([
+      h("div", { "class": "paper", "aria-live": "polite" }, [P(whom), P(IG.ABOUT[d.about]), P(IG.CLOSE.filter(function (c) { return c.id === d.close; })[0].text)]),
+      h("h2", {}, "Who to"), chips(IG.TO.map(function (t) { return [t.id, t.label]; }), "to"),
+      known.length ? h("details", { "class": "byname", open: !!IG.byId[d.to] }, [h("summary", {}, "Someone you've met"), chips(known.map(function (id) { return [id, IG.byId[id].name]; }), "to")]) : null,
+      h("h2", {}, "What to tell them"), chips(truths.map(function (t) { return [t, { floor: "The swept floor", step: "The clean step", onelamp: "The one lamp", lamps: "The lamps", soup: "The soup", bread: "The bread", sweet: "Something sweet", oldsong: "The old song", silly: "The silly song", hum: "The humming", still: "The quiet", dust: "The unswept floor", dark: "The dark", idle: "What's not done", honest: "That you're alone" }[t]]; }), "about"),
+      h("h2", {}, "How to end it"), chips(IG.CLOSE.map(function (c) { return [c.id, c.text]; }), "close"),
+      P(cap(IG.CLOSE.filter(function (c) { return c.id === d.close; })[0].hint) + ". The house is " + IG.NOISE[s.noise] + ".", "small"),
+      act(B("Send it", function () { send(d); }), B("Don't write tonight", function () { send(null); }, "soft"))
+    ]);
+  }
+  function send(d) {
+    E.wait(s, d); s.shown = false; save(); render();
+  }
+
+  /* ---------- who comes */
+  function visit() {
+    var r = s.result, x = r.id && IG.byId[r.id], none = r.type === "near" || r.type === "loud" || r.type === "empty", kids;
+    if (!s.shown) {
+      show([P(s.waitLine[0], "opener"), P(s.waitLine[1]),
+        act(B("Wait and see", function () { s.shown = true; if (!none) IG.sound.arrive(x.kind); save(); render(); }))]);
+      return;
+    }
+    if (none) {
+      show(r.text.map(function (t) { return P(t); }).concat([act(B("Go to bed", to(function () { E.morning(s); })))]));
+      return;
+    }
+    kids = [h("h2", { "class": "who" }, r.id2 ? names([r.id, r.id2]) : x.name), r.id2 ? null : P((r.type === "uncalled" || r.type === "duet" ? x.title + ", uncalled" : x.title), "title")];
+    if (r.type === "called" && s.letter && IG.byId[s.letter.to] && s.letter.to !== r.id) kids.push(P("It isn't who you wrote to. They saw the light."));
+    else if (r.type === "called" && s.letter && IG.KINDS[s.letter.to] && s.letter.to !== x.kind) kids.push(P("It isn't who you wrote to. Letters go where they go."));
+    r.text.forEach(function (t) { kids.push(P(t)); });
+    if (r.ask) {
+      kids.push(P(r.ask));
+      if (r.choice == null) kids.push(act.apply(null, x.choices.map(function (c, i) { return B(c.t, to(function () { E.host(s, i); r.left = E.leaving(s); }), "choice"); })));
+      else { kids.push(P(x.choices[r.choice].t, "chose")); kids.push(P(r.reply)); }
+    } else if (r.left === undefined) { r.left = E.leaving(s); save(); }
+    if (r.left) kids.push(P(r.left));
+    if (!r.ask || r.choice != null) kids.push(act(B("Say good night", to(function () { E.morning(s); }))));
+    show(kids);
+  }
+  function morning() {
+    var r = s.result;
+    show([P(r.morning, "opener"), r.gift && s.noise >= 5 ? P("The walls are still " + IG.NOISE[s.noise] + " a little.", "small") : null, P(!canSave ? "This browser won't let the game keep your place, so leave the tab open if you want to come back to this house." : s.night !== 1 && s.night % 9 ? null : "This is a good place to stop, if you'd like to. So is anywhere.", "small"), act(B("Next evening", evening))]);
+  }
+
+  /* ---------- the last night */
+  function steps() { var by = {}; E.met(s).forEach(function (id) { var k = IG.byId[id].kind; (by[k] = by[k] || []).push(id); }); return ["river", "wind", "ancestor", "god"].filter(function (k) { return by[k]; }).map(function (k) { return [k, by[k]]; }); }
+  function finaleSoFar() { var st = steps(), out = []; st.slice(0, Math.max(0, s.fstep - 1)).forEach(function (g) { out = out.concat(g[1]); }); return out; }
+  function finale() {
+    var F = IG.FINALE, st = steps(), n = s.fstep, next = to(function () { s.fstep++; if (s.fstep >= 2 && st[s.fstep - 2]) IG.sound.arrive(st[s.fstep - 2][0]); if (s.fstep > st.length + 1) { E.finish(s); s.fstep = 9; } });
+    if (n < 2) return show(F.pages[n].map(function (t) { return P(t, n ? "opener" : null); }).concat(act(B(n ? "Open it" : "Put the kettle on", next))));
+    var g = st[n - 2];
+    show([P(F[g[0]], "opener")].concat(g[1].map(function (id) { return P(IG.byId[id].final); }), act(B(n - 1 < st.length ? "There's someone behind them" : "Shut the door, not quite", next))));
+  }
+  function ended() {
+    var F = IG.FINALE, u = IG.GUESTS.length - E.met(s).length;
+    show([P(F.close[0], "opener"), P(F.close[1]), P(F.close[2]), P(F.close[3]), P(F.end), h("h2", {}, "The Invitation Game"),
+      P(u > 0 ? "That's the end, though the house goes on. There are " + (u === 1 ? "one more" : u) + " out there who've never seen it, some of them waiting for other weather." : "That's the end, though the house goes on. There's nobody out there now who hasn't sat in it."),
+      act(B("Go on keeping the house", evening), B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft"))]);
+  }
+
+  /* ---------- guest book, pause, questions */
+  function dialog(id, kids) {
+    var d = document.getElementById(id); d.textContent = "";
+    kids.forEach(function (k) { if (k) d.appendChild(k); });
+    if (!d.open) d.showModal(); d.scrollTop = 0; return d;
+  }
+  function ask(q, yes, fn) {
+    var d = dialog("ask", [P(q), h("div", { "class": "two" }, [B(yes, function () { d.close(); fn(); }), B("Keep this one", function () { d.close(); }, "soft")])]);
+  }
+  function book() {
+    var kids = [h("div", { "class": "dhead" }, [h("h2", {}, "Guest book"), B("Close", function () { d.close(); }, "soft")])], met = s.night ? E.met(s) : [];
+    if (!met.length) kids.push(P("Nobody has signed it yet."));
+    ["river", "wind", "ancestor", "god"].forEach(function (k) {
+      var mine = met.filter(function (id) { return IG.byId[id].kind === k; }); if (!mine.length) return;
+      kids.push(h("h3", {}, IG.KINDS[k]));
+      mine.forEach(function (id) {
+        var x = IG.byId[id], m = s.guests[id], L = (s.learned[id] || { tags: [] }).tags.filter(function (t) { return LIKES[t]; });
+        kids.push(h("article", { "class": "entry" }, [h("div", { html: IG.figure(id) }), h("div", {}, [h("h4", {}, x.name), P(x.title + ". " + x.when), L.length ? P("Likes " + L.map(function (t) { return LIKES[t]; }).join(", ") + ".") : null, P(x.special ? "She'll know if you need her." : m.uncalled ? "Comes without being called." : m.trust >= IG.RULES.knows ? "Knows the way. You needn't write." : "Has been to the house.", "small")])]));
+      });
+    });
+    var un = Object.keys(s.learned).filter(function (id) { return !(s.guests[id] && s.guests[id].visits) && !IG.byId[id].special; });
+    if (un.length) {
+      kids.push(h("h3", {}, "People you've only noticed"));
+      un.forEach(function (id) { var x = IG.byId[id], L = s.learned[id]; kids.push(h("article", { "class": "entry unmet" }, h("div", {}, [P(x.sign), L.taste ? P(x.taste) : null, L.near ? P(x.near) : null, P(x.when, "small")]))); });
+    }
+    var rest = IG.GUESTS.length - met.length - un.length;
+    if (rest > 0) kids.push(P(rest === 1 ? "There's one other, somewhere." : "There are " + rest + " others, somewhere, in other weather.", "small"));
+    var d = dialog("book", kids);
+  }
+  function pause() {
+    document.body.classList.add("paused"); IG.sound.hush(true);
+    var d = dialog("pause", [h("h2", {}, "Paused"), P("The house will keep. " + (canSave ? "Your place is saved, so you can shut this and come back in an hour or a month." : "This browser won't save your place, so leave the tab open.")), B("Carry on", function () { d.close(); }),
+      h("details", {}, [h("summary", {}, "How it works"), P("Each evening you have a few hours. Each job takes one. Different guests like different houses, and some like a job left undone."), P("Then you can write a letter, or not. Letters carry, and every one leaves the house a little louder. When it's loud, guests pass by. Sitting by the stove settles it, and so does an evening without a letter."), P("Once a guest knows the way, they may come on a night when you haven't written. That's where all this is going."), P("The guest book remembers what everybody likes.")]),
+      h("details", {}, [h("summary", {}, "Where the sky comes from"), P("The hour is Pretoria's. The Moon is worked out from the date. The weather comes from Open-Meteo.com, and is looked up at the start of each evening. The game collects nothing about you, and the save stays in this browser. The website it sits on counts its visitors.")]),
+      s.night ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", function () { d.close(); fresh(); }); }, "soft") : null]);
+  }
+
+  /* ---------- begin */
+  page = document.getElementById("page"); bar = { sky: document.getElementById("sky") };
+  S.build(document.getElementById("scene"));
+  window.addEventListener("scroll", cue, { passive: true }); window.addEventListener("resize", cue);
+  document.getElementById("panel").addEventListener("scroll", cue, { passive: true });
+  document.getElementById("b-book").addEventListener("click", book);
+  document.getElementById("b-pause").addEventListener("click", pause);
+  document.getElementById("pause").addEventListener("close", function () { document.body.classList.remove("paused"); IG.sound.hush(false); });
+  document.getElementById("b-sound").addEventListener("click", function () { var on = IG.sound.set(!IG.sound.isOn()); this.setAttribute("aria-pressed", on ? "true" : "false"); this.textContent = on ? "Sound on" : "Sound off"; IG.sound.weather(s.sky, s.noise); });
+  s = E.newGame(Date.now()); s.sky = IG.sky.make(new Date(), null); render(); bar.sky.textContent = "";
+  IG.sky.read().then(function (k) { if (s.phase === "title") { s.sky = k; skyLine(); paintScene(); } });
+  window.IG_debug = { get: function () { return s; }, set: function (o) { s = o; save(); render(); } };
+})();
+</script>
 </body>
 </html>

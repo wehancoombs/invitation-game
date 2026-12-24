@@ -13,7 +13,8 @@ window.play = async function (o) {
   while (S().night < (o.upTo || 60) && S().phase !== "ended" && guard++ < 5000) {
     const s = S(), p = s.phase + (s.phase === "visit" && s.shown ? "+" : "");
     if (document.documentElement.scrollWidth > innerWidth + 1) errs.add("sideways scroll: " + p);
-    $("#page button").forEach(b => { const r = b.getBoundingClientRect(); if (r.height < 43) errs.add("small button " + b.textContent); });
+    $("#page button:not(.more)").forEach(b => { const r = b.getBoundingClientRect(); if (r.height < 43) errs.add("small button " + b.textContent); });
+    { const a = $(".act button:not(.more)"), r = a.length ? a[a.length - 1].getBoundingClientRect() : { bottom: 1e9 }; if (r.bottom > innerHeight + 1) errs.add("button out of sight: " + p); }
     tallest[p] = Math.max(tallest[p] || 0, document.getElementById("page").scrollHeight);
     if (p === "title") { press(btn("Open the house") || btn("Begin with")); if ($("#ask[open] button")[0]) press($("#ask button")[0]); while (S().phase === "title") await tick(50); }
     else if (p === "prepare") {

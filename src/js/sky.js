@@ -84,7 +84,7 @@
     if (last && now - lastAt < 600000) return Promise.resolve(make(now, last));
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
       "&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m";
-    var give = new Promise(function (ok) { setTimeout(function () { ok(null); }, 5000); });
+    var give = new Promise(function (ok) { setTimeout(function () { ok(null); }, 3000); });
     var ask = root.fetch(url, { referrerPolicy: "no-referrer" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.current) return null;

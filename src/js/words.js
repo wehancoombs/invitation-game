@@ -7,7 +7,7 @@
     { id: "sweep", label: "Sweep", options: [
       { tag: "floor", label: "The floor", hint: "corners and all" },
       { tag: "step", label: "The front step", hint: "and the path to the gate" }] },
-    { id: "light", label: "Light lamps", options: [
+    { id: "light", label: "Lamps", options: [
       { tag: "onelamp", label: "One lamp", hint: "low, on the table" },
       { tag: "lamps", label: "Every lamp", hint: "you'll see it from the road" }] },
     { id: "cook", label: "Cook", options: [
@@ -18,7 +18,7 @@
       { tag: "oldsong", label: "An old song", hint: "all the verses" },
       { tag: "silly", label: "A silly one", hint: "a bit loud" },
       { tag: "hum", label: "Just hum", hint: "no words" }] },
-    { id: "sit", label: "Sit still", options: [
+    { id: "sit", label: "Sit", options: [
       { tag: "window", label: "By the window", hint: "and notice who's about" },
       { tag: "hearth", label: "By the stove", hint: "and let the house settle" }] }
   ];

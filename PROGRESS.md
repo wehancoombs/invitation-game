@@ -9,6 +9,11 @@
 6. **Playtesting**: whole games played through the real buttons at computer and phone size, and transcripts read from start to end.
 7. **Online** at https://wehancoombs.com/invitation-game/ (GitHub Pages, updates by itself about a minute after each push).
 
+8. **"Seems broken" fix, 24 December 2026.** The live page itself could not be made to fail. Two real faults turned up:
+   - `index.html` opened on its own, as in the Claude app's file preview, was an empty green page, because the preview doesn't load the separate files. The game is now a single file.
+   - On shorter windows the buttons sat below the edge of the screen, so the game could look stuck. The buttons now stay in view, and "More below" shows when there are more words.
+   - Also: text no longer fades in from invisible, and a slow weather reply says "Looking up at the sky" and gives up after 3 seconds, not 5.
+
 ## What playtesting changed
 - Attentive players never had an empty night, so they never met the cat. Now about one night in eight is empty for them.
 - After a few empty nights in a row, someone becomes easier to please.
@@ -28,7 +33,7 @@ About 14 to 23 evenings for someone paying attention, 22 to 48 for someone click
 - More pairs of guests.
 
 ## Decisions
-- **No build step, no libraries, no accounts.** Opens by double-clicking `index.html`.
+- **One file, no libraries, no accounts.** `index.html` is made from `src/` by `node build.js`. Change `src/`, never `index.html`.
 - **Everything is invented.** Nothing comes from existing myth, or from any of the owner's other projects.
 - **You can't win by insisting.** The most desperate letter is never the best one.
 - **The house keeps its own evening.** If it's really daytime in Pretoria, daytime people are on the road.

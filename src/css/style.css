@@ -17,18 +17,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* layout: on a phone the words sit in the ground under the house; on a computer they stand beside it */
 #scene { position: sticky; top: 0; z-index: 2; height: 58vw; max-height: 36vh; overflow: hidden; background: var(--gr); }
 #ig-svg { display: block; width: 100%; height: 100%; }
-#panel { padding: 0 1.15rem calc(2.5rem + env(safe-area-inset-bottom)); max-width: 40rem; margin: 0 auto; }
+#panel { padding: 0 1.15rem; max-width: 40rem; margin: 0 auto; }
 #bar { display: flex; flex-wrap: wrap; gap: .1rem 1rem; justify-content: space-between; align-items: center; padding: .55rem 0 .35rem; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--dim); }
 #sky { margin: 0; } #sky span + span::before { content: "·"; margin: 0 .45em; }
 #bar nav { display: flex; margin: 0 -.5rem; }
 #bar button { background: none; border: 0; padding: .55rem .5rem; min-height: 44px; color: var(--dim); }
 #bar button:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
-.log > div, .options { scroll-margin: min(62vw, 40vh) 0 1.2rem; }
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(min(24rem, 48vw), 1fr); height: 100vh; overflow: hidden; }
   #scene { position: relative; height: 100vh; max-height: none; }
-  .log > div, .options { scroll-margin: 1rem 0; }
-  #panel { overflow-y: auto; height: 100vh; margin: 0; max-width: none; padding: .6rem clamp(1.5rem, 3vw, 3.2rem) 3rem; }
+  #panel { overflow-y: auto; height: 100vh; margin: 0; max-width: none; padding: .6rem clamp(1.5rem, 3vw, 3.2rem) 0; }
   #page { max-width: 34rem; }
 }
 
@@ -47,10 +45,15 @@ p { margin: 0 0 .8rem; text-wrap: pretty; }
 .go { background: var(--lamp); color: #2a2110; } .go:hover { background: #f8cd7c; }
 .soft { background: transparent; border-color: #5d766a; } .soft:hover { border-color: var(--lamp); }
 button:disabled { opacity: .42; cursor: default; }
-.stack { display: grid; gap: .55rem; } .choice { margin: 0; background: var(--earth2); border-color: #4b6358; } .choice:hover { border-color: var(--lamp); }
-.tasks { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 .6rem; }
-.task { min-height: 46px; padding: .5rem .95rem; border-radius: 10px; border: 1px solid #4b6358; background: var(--earth2); } .task:hover:not(:disabled) { border-color: var(--lamp); } .task.open { border-color: var(--lamp); color: var(--lamp); }
-.options { display: grid; gap: .45rem; margin-bottom: .4rem; }
+/* always in view: sits after the words, or along the bottom edge when the words run past it */
+.act { position: sticky; bottom: 0; z-index: 1; background: var(--earth); margin-top: .4rem; padding: .2rem 0 calc(1rem + env(safe-area-inset-bottom)); }
+.act::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.6rem; background: linear-gradient(transparent, var(--earth)); pointer-events: none; }
+.more { display: none; position: absolute; right: 0; bottom: 100%; z-index: 1; min-height: 44px; padding: .4rem .9rem; border: 1px solid #4b6358; border-radius: 22px; background: var(--earth2); color: #f3dcae; font-size: 1rem; } .hidden-below .more { display: block; }
+.act h2 { margin-top: .5rem; } .act > .small { margin: .8rem 0 0; }
+.choice { display: block; width: 100%; margin: .5rem 0 0; background: var(--earth2); border-color: #4b6358; } .choice:hover { border-color: var(--lamp); }
+.tasks { display: flex; gap: .4rem; margin: .3rem 0 .5rem; }
+.task { flex: 1 1 auto; min-height: 46px; padding: .5rem .4rem; border-radius: 10px; border: 1px solid #4b6358; background: var(--earth2); } .task:hover:not(:disabled) { border-color: var(--lamp); } .task.open { border-color: var(--lamp); color: var(--lamp); }
+.options { display: grid; gap: .4rem; margin-bottom: .4rem; } .act .options + .soft, .act .tasks + .soft { margin-top: .1rem; }
 .option { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; text-align: left; min-height: 48px; align-items: center; padding: .5rem .95rem; background: transparent; border: 1px solid #4b6358; border-radius: 10px; }
 .option b { font-weight: 600; } .option span { color: var(--dim); } .option:hover:not(:disabled) { border-color: var(--lamp); }
 
@@ -104,6 +107,6 @@ h3 { font-size: 1.125rem; font-weight: 600; color: var(--lamp); margin: 1.3rem 0
 @keyframes drift { to { transform: translate(5px,-5px); } } @keyframes fall { to { transform: translate(-104px,500px); } } @keyframes ring { 50% { opacity: .12; } } @keyframes breathe { 50% { transform: skewX(1.6deg) scaleX(.97); } }
 @keyframes sway { 50% { transform: rotate(5deg); } } @keyframes lean { 50% { transform: skewX(-4deg); } } @keyframes lean2 { 50% { transform: skewX(-4deg) translateX(3px); } } @keyframes clouds { to { transform: translateX(70px); } } @keyframes pulse { 50% { opacity: .55; } }
 @keyframes sheet { 0%,88%,100% { stop-color: var(--s2); } 93% { stop-color: #aab4bd; } } @keyframes broom { 50% { transform: translateX(16px); } } @keyframes note { from { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-20px); } }
-@keyframes come { from { opacity: 0; transform: translateX(-70px) scaleY(.25); } } @keyframes blow { from { opacity: 0; transform: translateX(-130px) skewX(28deg); } } @keyframes fade { from { opacity: 0; } } @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.7); } } @keyframes bob { 50% { transform: scaleY(.985); } } @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes come { from { opacity: 0; transform: translateX(-70px) scaleY(.25); } } @keyframes blow { from { opacity: 0; transform: translateX(-130px) skewX(28deg); } } @keyframes fade { from { opacity: 0; } } @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.7); } } @keyframes bob { 50% { transform: scaleY(.985); } } @keyframes rise { from { transform: translateY(6px); } }
 .paused #scene * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
