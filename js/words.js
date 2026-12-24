@@ -156,10 +156,10 @@
   ];
   IG.AFTERPASS = ["They'll know the way another time.", "It isn't a no. It's a not tonight.", "You left the lamp a little longer than you needed to, in case.", "You weren't wrong to ask.", "Somebody came as far as the gate. That's most of the way.", "The kettle was hot, so you had the tea."];
   IG.LOUDPASS = {
-    river: "Somebody wet came right up to the gate, and stood listening to all the letters still ringing in the walls, and flowed on.",
-    wind: "Somebody blew up the path, met the noise of the house coming the other way, and went round.",
-    ancestor: "Someone old-fashioned stood at the gate with their hat in their hand. They couldn't make themselves heard over the house.",
-    god: "Someone small knocked. You found the marks low down on the door. With the house ringing like that you hadn't heard."
+    river: ["Somebody wet came right up to the gate, and stood listening to all the letters still ringing in the walls, and flowed on.", "There's a damp curve in the road where somebody turned aside. All those letters were still talking at once.", "Someone was coming up through the grass. The house called out to them, and called out again, and they lost their thread and went home."],
+    wind: ["Somebody blew up the path, met the noise of the house coming the other way, and went round.", "Someone tried to get a word in at the window. The house was still reading its letters out.", "The hedge leaned towards you, and then away. There wasn't room on the path for a wind and all that asking."],
+    ancestor: ["Someone old-fashioned stood at the gate with their hat in their hand. They couldn't make themselves heard over the house.", "Somebody coughed, politely, in the lane. They were waiting for the house to finish speaking. It didn't.", "Someone who used to live here came to the gate. They said they remembered it quieter, and that they'd look in another time."],
+    god: ["Someone small knocked. You found the marks low down on the door. With the house ringing like that you hadn't heard.", "There's a tiny pair of footprints on the path, with a tiny pair of hands pressed over where the ears would be.", "Somebody little got as far as the mat. It's hard to be small in a loud house. They've left a crumb, to say no hard feelings."]
   };
   IG.MORNING = ["Morning. The chairs are still warm.", "Morning. There's one more cup to wash than usual.", "In the morning the room is a little bigger, or it only feels as if it is.", "Morning comes in without knocking, as it always has.", "In the morning you find you've slept."];
   IG.MORNINGEMPTY = ["Morning. The house is still here, and so are you.", "Morning. The step's dry and the light is good.", "In the morning everything's where you left it, which is a kind of company.", "Morning. A bird's going on about something.", "Morning, and a clean page, which you leave clean."];

@@ -22,7 +22,7 @@
   function newGame(seed) {
     return { v: 1, rng: seed | 0, night: 0, phase: "title", noise: 0, hoursLeft: 0, done: [], log: [], about: [], signs: [], heard: [],
       guests: {}, gifts: {}, learned: {}, letters: 0, empties: 0, cat: 0, uncalledNights: 0, duets: [], hinted: {}, bags: {}, lastDealt: {},
-      result: null, ended: false, sinceLetter: 0 };
+      result: null, ended: false, running: 0 };
   }
   function g(s, id) { return s.guests[id] || { visits: 0, trust: 0, uncalled: 0, last: -9 }; }
   function met(s) { return Object.keys(s.guests).filter(function (id) { return s.guests[id].visits > 0; }); }
@@ -155,9 +155,10 @@
     s.waitLine = [letter ? deal(s, "sent", IG.SENT) : deal(s, "kept", IG.KEPT), deal(s, "waiting", IG.WAITING)];
     if (letter) {
       var c = IG.CLOSE.filter(function (k) { return k.id === letter.close; })[0].cost;
-      s.letters++; s.sinceLetter = 0;
-      s.noise = Math.min(10, s.noise + Math.max(1, c - (s.gifts.pen ? 1 : 0) + (IG.byId[letter.to] ? 1 : 0)));
-    } else s.sinceLetter++;
+      s.letters++; s.running = (s.running || 0) + 1;
+      s.noise = Math.min(10, s.noise + Math.max(1, c - (s.gifts.pen ? 1 : 0) + (IG.byId[letter.to] ? 1 : 0))
+        + Math.min(4, Math.max(0, s.running - 2))); // night after night, even quiet letters add up
+    } else s.running = 0;
 
     if (s.noise >= 8 && s.night - g(s, "averill").last > 5) {
       r = visit(s, "averill", "post"); s.noise = 1;
@@ -196,7 +197,7 @@
     }
     if (r.type === "near" || r.type === "loud" || r.type === "empty") {
       s.empties++; s.lean = (s.lean || 0) + 1;
-      var x = r.id && IG.byId[r.id], lead = r.type === "loud" ? IG.LOUDPASS[x.kind] : r.type === "near" && x ? x.near : null;
+      var x = r.id && IG.byId[r.id], lead = r.type === "loud" ? deal(s, "loud-" + x.kind, IG.LOUDPASS[x.kind]) : r.type === "near" && x ? x.near : null;
       if (s.cat < IG.CAT.length) { r.text = [IG.CAT[s.cat]]; s.cat++; r.cat = true; }
       else r.text = [lead ? deal(s, "after", IG.AFTERPASS) : deal(s, "quiet", IG.QUIET)];
       if (lead) r.text.unshift(lead);

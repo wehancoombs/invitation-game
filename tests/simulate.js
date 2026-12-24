@@ -26,6 +26,9 @@ const hosts = {
   /* writes every single night, as hard as possible */
   insistent(s) { while (s.hoursLeft) E.doTask(s, pick(ALL.filter(x => E.canDo(s, x))));
     return { to: pick(IG.TO).id, about: pick(E.truths(s)), close: pick(["glad", "please"]) }; },
+  /* suits the house to a guest and writes the quietest letter, but never once leaves the pen alone */
+  polite(s) { E.doTask(s, "window"); const t = IG.byId[s.heard[0] || s.about[0]]; fill(s, t.loves.filter(k => ALL.includes(k)));
+    const tr = E.truths(s); return { to: t.kind, about: t.loves.find(k => tr.includes(k)) || "honest", close: "open" }; },
   /* always the same evening */
   habitual(s) { fill(s, ["floor", "soup", "onelamp", "hearth"]); return s.night % 3 ? { to: "any", about: "soup", close: "open" } : null; }
 };

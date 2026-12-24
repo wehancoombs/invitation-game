@@ -168,8 +168,10 @@
   }
   /* everyone, on the last night */
   function crowd(ids) {
-    var at = { ferrow: [138, 476, 1], undermarrow: [432, 472, .55], lull: [566, 370, .5], gullop: [420, 412, .5], emberly: [650, 470, .5], fennimoth: [205, 330, .5], vasha: [492, 462, .72], ombrel: [560, 462, .62], brack: [676, 462, .72], mim: [214, 474, .62], nobody: [380, 462, .74],
-      twins: [340, 462, .74], sephine: [414, 462, .7], tobiah: [282, 462, .72], bartle: [252, 462, .7], hessel: [612, 462, .7], skitter: [456, 462, .6], corrow: [530, 462, .72], pell: [92, 478, .72], berrin: [30, 484, .74], brigadier: [172, 476, .6], yarrowmay: [640, 462, .72], bodkin: [322, 462, .56], tenpenny: [592, 462, .7], averill: [66, 492, .7] };
+    /* a few have their own favourite spot; everybody else spreads out, leaving the cat its chair */
+    var own = { ferrow: [128, 478, .95], undermarrow: [433, 474, .5], lull: [548, 372, .5], gullop: [404, 412, .45], emberly: [664, 472, .5], fennimoth: [204, 332, .5], mim: [214, 474, .6], averill: [76, 500, .72] };
+    var room = [[330, 462, .74], [476, 462, .74], [528, 462, .72], [294, 462, .7], [668, 462, .72], [402, 464, .7], [44, 492, .74], [365, 466, .62], [500, 466, .62], [446, 466, .62], [104, 506, .76], [10, 478, .7], [160, 500, .74], [264, 494, .78], [340, 500, .78], [420, 502, .78], [500, 500, .78]], at = {}, n = 0;
+    ids.forEach(function (id) { at[id] = own[id] || room[n++ % room.length]; });
     var order = ids.slice().sort(function (a, b) { return at[a][1] - at[b][1] || at[b][2] - at[a][2]; });
     $(".crowd").innerHTML = order.map(function (id, i) { var a = at[id]; return '<g transform="translate(' + a[0] + "," + a[1] + ") scale(" + a[2] + ')"><g class="arriving a-' + IG.byId[id].kind + '" style="animation-delay:' + (i % 6) * .12 + 's">' + IG.FIG[id]() + "</g></g>"; }).join("");
   }

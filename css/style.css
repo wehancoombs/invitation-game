@@ -8,14 +8,14 @@ body.part-dawn { --s0: #5d7696; --s1: #c3a9ab; --s2: #f3cfa8; --h1: #7b8796; --h
 body.part-day { --s0: #6d9dae; --s1: #b5cbbd; --s2: #f1dca9; --h1: #8ba79f; --h2: #6f9079; --gr: #5d7d55; --star: 0; --tw: #54685f; }
 body.part-dusk { --s0: #474870; --s1: #a8718a; --s2: #f0ab7d; --h1: #5c5877; --h2: #45505f; --gr: #3b5045; --star: .35; }
 * { box-sizing: border-box; }
-html { background: var(--earth); -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; background: var(--earth); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--text); background: var(--earth); font: 1.125rem/1.55 var(--serif); }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; border-radius: 6px; }
 #page:focus { outline: none; }
 
 /* layout: on a phone the words sit in the ground under the house; on a computer they stand beside it */
-#scene { position: relative; height: 62vw; max-height: 46vh; overflow: hidden; background: var(--gr); }
+#scene { position: sticky; top: 0; z-index: 2; height: 58vw; max-height: 36vh; overflow: hidden; background: var(--gr); }
 #ig-svg { display: block; width: 100%; height: 100%; }
 #panel { padding: 0 1.15rem calc(2.5rem + env(safe-area-inset-bottom)); max-width: 40rem; margin: 0 auto; }
 #bar { display: flex; flex-wrap: wrap; gap: .1rem 1rem; justify-content: space-between; align-items: center; padding: .55rem 0 .35rem; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--dim); }
@@ -23,9 +23,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #bar nav { display: flex; margin: 0 -.5rem; }
 #bar button { background: none; border: 0; padding: .55rem .5rem; min-height: 44px; color: var(--dim); }
 #bar button:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
-@media (min-width: 900px) {
-  body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(24rem, 1fr); height: 100vh; overflow: hidden; }
-  #scene { height: 100vh; max-height: none; }
+.log > div, .options { scroll-margin: min(62vw, 40vh) 0 1.2rem; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(min(24rem, 48vw), 1fr); height: 100vh; overflow: hidden; }
+  #scene { position: relative; height: 100vh; max-height: none; }
+  .log > div, .options { scroll-margin: 1rem 0; }
   #panel { overflow-y: auto; height: 100vh; margin: 0; max-width: none; padding: .6rem clamp(1.5rem, 3vw, 3.2rem) 3rem; }
   #page { max-width: 34rem; }
 }

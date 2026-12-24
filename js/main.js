@@ -20,6 +20,8 @@
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function names(ids) { var a = ids.map(function (i) { return IG.byId[i].name; }); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 
+  function near(q) { var n = page.querySelector(q); if (n) n.scrollIntoView({ block: "nearest" }); }
+
   /* ---------- drawing */
   function paintScene() {
     if (s.sky) { S.sky(s.sky); IG.sound.weather(s.sky, s.noise); }
@@ -44,7 +46,7 @@
   function show(kids, focus) {
     page.textContent = ""; [].concat(kids).forEach(function (k) { if (k) page.appendChild(k); });
     var fresh = lastPhase !== s.phase + (s.shown || "") + (s.fstep || "") + s.night; lastPhase = s.phase + (s.shown || "") + (s.fstep || "") + s.night;
-    page.classList.remove("in"); if (fresh || focus) { void page.offsetWidth; page.classList.add("in"); document.getElementById("panel").scrollTop = 0; if (matchMedia("(max-width: 899px)").matches && s.phase !== "title") window.scrollTo(0, 0); page.focus({ preventScroll: true }); }
+    page.classList.remove("in"); if (fresh || focus) { void page.offsetWidth; page.classList.add("in"); document.getElementById("panel").scrollTop = 0; if (s.phase !== "title") window.scrollTo(0, 0); page.focus({ preventScroll: true }); }
   }
   function render() {
     skyLine(); paintScene();
@@ -104,12 +106,12 @@
       var row = h("div", { "class": "tasks" });
       IG.TASKS.forEach(function (t) {
         var free = t.options.some(function (o) { return E.canDo(s, o.tag); });
-        row.appendChild(h("button", { type: "button", "class": "task" + (s.open === t.id ? " open" : ""), "aria-expanded": s.open === t.id ? "true" : "false", disabled: !free, on: function () { s.open = s.open === t.id ? null : t.id; render(); var o = page.querySelector(".options button:not([disabled])"); if (o) o.focus({ preventScroll: true }); } }, t.label));
+        row.appendChild(h("button", { type: "button", "class": "task" + (s.open === t.id ? " open" : ""), "aria-expanded": s.open === t.id ? "true" : "false", disabled: !free, on: function () { s.open = s.open === t.id ? null : t.id; render(); var o = page.querySelector(".options button:not([disabled])"); if (o) { o.focus({ preventScroll: true }); near(".options"); } } }, t.label));
       });
       kids.push(row);
       var t = IG.TASKS.filter(function (x) { return x.id === s.open; })[0];
       if (t) kids.push(h("div", { "class": "options" }, t.options.map(function (o) {
-        return h("button", { type: "button", "class": "option", disabled: !E.canDo(s, o.tag), on: function () { E.doTask(s, o.tag); s.lastTask = [t.id, o.tag]; s.open = null; s.lastPart = s.sky.part; IG.sound.task(o.tag); save(); render(); page.focus({ preventScroll: true }); } }, [h("b", {}, o.label), h("span", {}, s.done.indexOf(o.tag) >= 0 ? "done" : o.hint)]);
+        return h("button", { type: "button", "class": "option", disabled: !E.canDo(s, o.tag), on: function () { E.doTask(s, o.tag); s.lastTask = [t.id, o.tag]; s.open = null; s.lastPart = s.sky.part; IG.sound.task(o.tag); save(); render(); page.focus({ preventScroll: true }); near(".log > div:last-child"); } }, [h("b", {}, o.label), h("span", {}, s.done.indexOf(o.tag) >= 0 ? "done" : o.hint)]);
       })));
     }
     kids.push(B(left ? "Leave it there and sit down at the table" : "Sit down at the table", to(function () { s.lastPart = s.sky.part; if (s.finale) { s.phase = "finale"; s.fstep = 0; } else { s.phase = "letter"; s.draft = { to: "any", about: E.truths(s)[0], close: "open" }; } }), left ? "soft" : "go"));
