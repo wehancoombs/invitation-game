@@ -7,6 +7,7 @@
 4. **Real sky**: Pretoria's hour, the Moon worked out from the date (checked against published eclipse and full Moon times), weather from Open-Meteo.
 5. **The house and screens**: every gift is drawn, the sky follows the real hour and weather, the save happens after every step, sound is optional.
 6. **Playtesting**: whole games played through the real buttons at computer and phone size, and transcripts read from start to end.
+7. **Online** at https://wehancoombs.com/invitation-game/ (GitHub Pages, updates by itself about a minute after each push).
 
 ## What playtesting changed
 - Attentive players never had an empty night, so they never met the cat. Now about one night in eight is empty for them.

@@ -4,7 +4,7 @@ A small, quiet browser game. You keep a house at the edge of a town. Each evenin
 
 You can't make a guest come. Letters carry, and too many of them make the house so loud that guests pass by. There's no score, no timer and nothing to buy. It ends when guests come without being called.
 
-**Play it:** https://wehancoombs.github.io/invitation-game/
+**Play it:** https://wehancoombs.com/invitation-game/
 
 ## How it works
 - The guests are rivers, winds, ancestors and small gods. All of them were invented for this game.
