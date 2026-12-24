@@ -2,9 +2,8 @@
 (function () {
   "use strict";
   var IG = window.IG, E = IG.engine, S = IG.scene, KEY = "invitation-game-1", s, page, bar, lastPhase, canSave = true;
-  var LIKES = { floor: "a swept floor", step: "a clean step", onelamp: "one low lamp", lamps: "every lamp lit", soup: "soup", bread: "bread", sweet: "something sweet", oldsong: "an old song", silly: "a silly song", hum: "humming", still: "someone sitting still", dust: "an unswept floor", dark: "an unlit house", idle: "an evening left unfinished" };
-  var WAITS = ["You put the letter under a stone on the gatepost, where the evening can get at it.", "You hold the letter out of the window until something takes it.", "You read the letter aloud at the gate, once, and fold it up.", "You float the letter in the ditch. It goes the right way, or at least it goes."];
-  var RESTS = ["You leave the pen where it is. The door's on the latch.", "No letter. You leave the page as white as you found it.", "You don't write. You push the door to, not quite shut."];
+  var LIKES = { floor: "a swept floor", step: "a clean step", onelamp: "one low lamp", lamps: "every lamp lit", soup: "soup", bread: "bread", sweet: "something sweet", oldsong: "an old song", silly: "a silly song", hum: "humming", still: "someone sitting still", dust: "an unswept floor", dark: "an unlit house", idle: "an evening left unfinished",
+    salt: "the salt dish", frog: "the frog", stair: "the extra stair", chime: "the chime of keys", water: "the full basin", door: "the good door", buttons: "the button jar", blanket: "the blanket", cool: "the cold place under the floor", sand: "the line of sand", ember: "the coal that won't go out", frame: "the empty frame", wishes: "the jar of wishes", mark: "the blue line", vane: "the weathercock", spoon: "the spoon", chair: "the second chair", lantern: "the lantern", pot: "the copper pot", curtain: "the curtain", rack: "the letter rack" };
 
   function h(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -12,7 +11,7 @@
     [].concat(kids == null ? [] : kids).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c.replace(/'/g, "’")) : c); });
     return n;
   }
-  function P(t, cls) { return h("p", { "class": cls }, t); }
+  function P(t, cls) { return t == null ? null : h("p", { "class": cls }, t); }
   function B(t, fn, cls) { return h("button", { type: "button", "class": cls || "go", on: fn }, t); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); canSave = true; } catch (e) { canSave = false; } }
   function load() {
@@ -24,7 +23,8 @@
   /* ---------- drawing */
   function paintScene() {
     if (s.sky) { S.sky(s.sky); IG.sound.weather(s.sky, s.noise); }
-    S.gifts(s); S.cat(s.cat); S.noise(s.noise); S.lit(s.done); S.food(s.done);
+    S.gifts(s); var party = s.phase === "ended" || (s.phase === "finale" && s.fstep > 1);
+    S.cat(party ? 8 : s.cat); S.noise(s.noise); S.lit(party ? ["lamps", "floor", "step", "bread"] : s.done); S.food(s.done);
     var r = s.result, here = s.phase === "visit" && s.shown && r;
     if (s.phase === "ended") S.crowd(s.gathered || []); else if (s.phase === "finale") S.crowd(finaleSoFar()); else S.crowd([]);
     S.guest(here && r.id && (r.type === "called" || r.type === "uncalled" || r.type === "duet" || r.type === "post") ? [r.id].concat(r.id2 || []) : null);
@@ -88,14 +88,18 @@
     if (!s.finale) {
       var ul = h("ul", { "class": "signs" });
       s.signs.filter(function (id) { return !E.guest(s, id).visits; }).forEach(function (id) {
-        ul.appendChild(h("li", {}, [IG.byId[id].sign, s.heard.indexOf(id) >= 0 ? h("em", {}, " " + IG.byId[id].taste) : null]));
+        /* a sign, then a second sign, and once you've watched them from the window, what you learned */
+        var x = IG.byId[id], L = s.learned[id], now = s.heard.indexOf(id) >= 0;
+        ul.appendChild(h("li", { "class": now ? "heard" : null }, L.taste && !now && L.seen % 3 === 2 ? h("em", {}, x.taste) : L.seen % 2 ? x.sign : x.sign2));
       });
-      s.heard.filter(function (id) { return E.guest(s, id).visits; }).forEach(function (id) { ul.appendChild(h("li", {}, h("em", {}, "From the window you can see " + IG.byId[id].name + ", some way off, not in any hurry."))); });
       if (known.length) ul.appendChild(h("li", { "class": "known" }, "Out tonight, among people you know: " + names(known) + "."));
       if (ul.children.length) kids.push(h("h2", {}, "Who's about"), ul);
     }
     kids.push(h("h2", {}, left ? (left === 1 ? "One hour left" : cap(["", "", "two", "three", "four"][left]) + " hours to get ready") : "The evening's ready"));
-    if (s.log.length) kids.push(h("div", { "class": "log" }, s.log.map(function (l) { return P(l.did); })));
+    if (s.log.length) kids.push(h("div", { "class": "log" }, s.log.map(function (l) {
+      var x = l.notice && IG.byId[l.notice];
+      return h("div", {}, [P(l.did), x ? P(E.guest(s, x.id).visits ? "That's " + x.name + " out there, some way off, not in any hurry." : x.taste, "noticed") : null]);
+    })));
     if (left) {
       var row = h("div", { "class": "tasks" });
       IG.TASKS.forEach(function (t) {
@@ -133,7 +137,6 @@
     ]);
   }
   function send(d) {
-    s.waitLine = d ? WAITS[s.night % WAITS.length] : RESTS[s.night % RESTS.length];
     E.wait(s, d); s.shown = false; save(); render();
   }
 
@@ -141,7 +144,7 @@
   function visit() {
     var r = s.result, x = r.id && IG.byId[r.id], none = r.type === "near" || r.type === "loud" || r.type === "empty", kids;
     if (!s.shown) {
-      show([P(s.waitLine, "opener"), P(["The kettle ticks. The road is grey, then blue, then only a sound.", "It gets properly dark. You move the cup an inch to the left.", "A moth. A dog, a long way off. The hour goes round.", "You wait, which is mostly just sitting with your face towards the door."][s.night % 4]),
+      show([P(s.waitLine[0], "opener"), P(s.waitLine[1]),
         B("Wait and see", function () { s.shown = true; if (!none) IG.sound.arrive(x.kind); save(); render(); })]);
       return;
     }
@@ -164,7 +167,7 @@
   }
   function morning() {
     var r = s.result;
-    show([P(r.morning, "opener"), r.gift && s.noise >= 5 ? P("The walls are still " + IG.NOISE[s.noise] + " a little.", "small") : null, B("Next evening", evening), P(canSave ? "This is a good place to stop, if you'd like to. So is anywhere." : "This browser won't let the game keep your place, so leave the tab open if you want to come back to this house.", "small")]);
+    show([P(r.morning, "opener"), r.gift && s.noise >= 5 ? P("The walls are still " + IG.NOISE[s.noise] + " a little.", "small") : null, B("Next evening", evening), P(!canSave ? "This browser won't let the game keep your place, so leave the tab open if you want to come back to this house." : s.night !== 1 && s.night % 9 ? null : "This is a good place to stop, if you'd like to. So is anywhere.", "small")]);
   }
 
   /* ---------- the last night */
@@ -178,7 +181,7 @@
   }
   function ended() {
     var F = IG.FINALE, u = IG.GUESTS.length - E.met(s).length;
-    show([P(F.close[0], "opener"), P(F.close[1]), P(F.close[2]), P(F.end), h("h2", {}, "The Invitation Game"),
+    show([P(F.close[0], "opener"), P(F.close[1]), P(F.close[2]), P(F.close[3]), P(F.end), h("h2", {}, "The Invitation Game"),
       P(u > 0 ? "That's the end, though the house goes on. There are " + (u === 1 ? "one more" : u) + " out there who've never seen it, some of them waiting for other weather." : "That's the end, though the house goes on. There's nobody out there now who hasn't sat in it."),
       B("Go on keeping the house", evening), B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft")]);
   }

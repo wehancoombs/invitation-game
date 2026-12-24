@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   var IG = root.IG = root.IG || {};
-  var R = IG.RULES = { about: 7, need: 3.8, needUncalled: 1.9, knows: 2, quiet: 3, meet: 8, uncalled: 4, hours: 3 };
+  var R = IG.RULES = { about: 7, need: 3.8, needUncalled: 1.6, knows: 2, quiet: 3, meet: 8, uncalled: 4, hours: 3 };
 
   function rnd(s) { // small seeded generator, kept inside the save
     s.rng = (s.rng + 0x6D2B79F5) | 0;
@@ -46,9 +46,16 @@
     }).sort(function (a, b) { return b.k - a.k; }).slice(0, R.about);
     s.about = pool.map(function (p) { return p.id; });
     var fresh = s.about.filter(function (id) { return !g(s, id).visits; });
-    s.signs = fresh.slice(0, 3);
-    s.signs.forEach(function (id) { s.learned[id] = s.learned[id] || { sign: true, tags: [] }; });
-    s.opener = s.night === 1 ? IG.OPENERS[0] : s.finale ? IG.FINALE.dusk : deal(s, "open", IG.OPENERS.slice(1));
+    /* prefer people you haven't noticed so often */
+    s.signs = fresh.map(function (id, i) { return { id: id, k: ((s.learned[id] || {}).seen || 0) + i * 0.4 }; })
+      .sort(function (a, b) { return a.k - b.k; }).slice(0, 3).map(function (o) { return o.id; });
+    s.signs.forEach(function (id) { var L = s.learned[id] = s.learned[id] || { sign: true, tags: [] }; L.seen = (L.seen || 0) + 1; });
+    /* the things guests left speak up in turn, starting with those that haven't yet */
+    s.spoke = s.spoke || {};
+    var least = Math.min.apply(null, Object.keys(s.gifts).map(function (k) { return s.spoke[k] || 0; }).concat(9e9));
+    var left = Object.keys(s.gifts).filter(function (k) { return (s.spoke[k] || 0) === least; });
+    s.opener = s.night === 1 ? IG.OPENERS[0] : s.finale ? IG.FINALE.dusk : left.length && Object.keys(s.gifts).length > 1 && s.night % 2 ? IG.HOUSE[left[Math.floor(rnd(s) * left.length)]] : deal(s, "open", IG.OPENERS.slice(1));
+    Object.keys(IG.HOUSE).forEach(function (k) { if (IG.HOUSE[k] === s.opener) s.spoke[k] = (s.spoke[k] || 0) + 1; });
     s.hint = null;
     if (!s.finale) {
       if (s.noise >= 7) s.hint = hint(s, "loud");
@@ -73,9 +80,10 @@
     if (tag === "silly") s.noise = Math.min(10, s.noise + 1);
     var out = { did: deal(s, "did-" + tag, IG.DID[tag]), notice: null };
     if (tag === "hearth") s.noise = Math.max(0, s.noise - 2);
-    if (tag === "window") {
+    if (tag === "window" && !s.finale) {
       var id = s.about.filter(function (x) { return !has(s.heard, x); }).sort(function (a, b) {
-        return (has(s.signs, b) - has(s.signs, a)) || (g(s, a).visits - g(s, b).visits);
+        function dull(x) { return (s.learned[x] || {}).taste ? 1 : 0; }
+        return (dull(a) - dull(b)) || (has(s.signs, b) - has(s.signs, a)) || (g(s, a).visits - g(s, b).visits);
       })[0];
       if (id) {
         s.heard.push(id);
@@ -144,6 +152,7 @@
     var evening = s.done.slice().sort().join();
     s.same = evening === s.evening ? (s.same || 0) + 1 : 1; s.evening = evening;
     s.pendingGift = null;
+    s.waitLine = [letter ? deal(s, "sent", IG.SENT) : deal(s, "kept", IG.KEPT), deal(s, "waiting", IG.WAITING)];
     if (letter) {
       var c = IG.CLOSE.filter(function (k) { return k.id === letter.close; })[0].cost;
       s.letters++; s.sinceLetter = 0;
@@ -181,7 +190,7 @@
           r = { type: "duet", id: two.a, id2: two.b, text: [two.text] };
           [two.a, two.b].forEach(function (id) { var m = s.guests[id]; m.visits++; m.trust++; m.uncalled++; m.last = s.night; });
           s.uncalledNights++;
-        } else if (best && best.n >= R.needUncalled) { r = visit(s, best.id, "uncalled"); s.uncalledNights++; }
+        } else if (best && (best.n >= R.needUncalled || !s.uncalledNights)) { r = visit(s, best.id, "uncalled"); s.uncalledNights++; }
       }
       if (!r) r = { type: "empty" };
     }
@@ -206,7 +215,7 @@
     var r = s.result, x = IG.byId[r.id], m = r.id && s.guests[r.id];
     if (!m || x.special || m.told || m.trust < R.knows || (r.type !== "called" && r.type !== "uncalled")) return null;
     m.told = true;
-    return IG.LEAVING[x.kind].replace("{n}", x.name);
+    return x.leave;
   }
   function morning(s) {
     var r = s.result;

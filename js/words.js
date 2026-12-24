@@ -35,8 +35,8 @@
     oldsong: ["You sing an old one, all the verses, even the one about the sheep.", "You sing the slow song. You don't know who taught you. Somebody did.", "You sing it through. The last line is lower than you remember, or you are."],
     silly: ["You sing the one about the bishop and the wheelbarrow. You do the actions.", "You sing something ridiculous at the top of your voice. The saucepans join in.", "You make up a song about the kettle. It has a surprising second act."],
     hum: ["You hum. It isn't any tune. It's just where your breath was going anyway.", "You hum while you put things straight, and forget that you're humming.", "A low hum, mostly in the ribs. The table picks it up."],
-    window: ["You sit by the window and let your eyes get used to it.", "You sit at the window with your hands in your lap, not waiting. Just facing that way.", "You sit and look out until you've stopped looking for anything."],
-    hearth: ["You sit by the stove. After a while the house stops ticking, and so do you.", "You sit down. You'd got as far as standing up again when you noticed, and sat.", "You sit still. It's harder than sweeping. Then it isn't."]
+    window: ["You sit by the window and let your eyes get used to it.", "You sit at the window with your hands in your lap, not waiting. Just facing that way.", "You sit and look out until you've stopped looking for anything.", "You put your forehead on the glass. It's cool, and there's a road on the other side of it.", "You sit by the window. For a while there's only you in it. Then you get out of the way.", "You breathe on the pane, draw a small house, and look out through the door of it."],
+    hearth: ["You sit by the stove. After a while the house stops ticking, and so do you.", "You sit down. You'd got as far as standing up again when you noticed, and sat.", "You sit still. It's harder than sweeping. Then it isn't.", "You sit by the stove and listen to the walls come down off their toes.", "You do nothing, by the stove, for an hour. You do it quite well."]
   };
 
   IG.ABOUT = {
@@ -87,6 +87,40 @@
     "First star, or a lamp on the hill. You wish on it either way."
   ];
 
+  /* what the guests left, getting on with things */
+  IG.HOUSE = {
+    water: "The basin's full to the brim and perfectly still. It's looking at the ceiling with great contentment.",
+    pebbles: "The pebbles on the sill have changed places again. The grey one's been promoted.",
+    cool: "A cool breath comes up through the boards. The milk will be good for days.",
+    wishes: "The jar of wishes is glinting. One of them, you think, has more or less come true.",
+    sand: "There's a paw print in the sand on the threshold, and beside it, your own.",
+    mark: "You stand against the blue line on the wall to see how tall you are. As tall as a promise, near enough.",
+    chime: "The keys under the eaves turn over in their sleep.",
+    curtain: "The new curtain breathes in, and out. You notice you're keeping time with it.",
+    salt: "You put your ear to the dish of salt. High tide.",
+    hush: "You tap the jar of hush. It doesn't make a sound, but it does it beautifully.",
+    vane: "The weathercock has been pointing at the same cloud all afternoon. He's very taken with it.",
+    blanket: "Someone's folded the blanket on the chair. It might have been you.",
+    pen: "The better pen is lying very straight, next to the paper, not saying anything.",
+    spoon: "You stir your tea with the spoon that came home.",
+    chair: "The second chair has been pulled out again. You say, well, sit down then, and feel better.",
+    door: "You open the door, and shut it, and open it, for no reason except how well it goes.",
+    pot: "The copper pot's too big for one. You've stopped noticing that it's a hint.",
+    frame: "You say good evening to the empty frame. It's less empty from the side.",
+    stair: "You come up the front step without looking. It's there. They both are.",
+    buttons: "All the buttons slide to the near side of the jar as you come in.",
+    ember: "The coal at the back of the stove is still going. You didn't doubt it. You did check.",
+    lantern: "The lantern by the door came on by itself, a little early, in case.",
+    frog: "The frog by the step has given his note. It's evening, then.",
+    clock: "The clock says thirteen. You take it at its word.",
+    rack: "The letters in the rack are all asleep, with their corners tucked in."
+  };
+
+  IG.SENT = ["You put the letter under a stone on the gatepost, where the evening can get at it.", "You hold the letter out of the window until something takes it.", "You read the letter aloud at the gate, once, and fold it up.", "You float the letter in the ditch. It goes the right way, or at least it goes.",
+    "You leave the letter on the wall. When you look again there's only the wall.", "You fold the letter into a boat, then into a bird, then just in half, and post it under the hedge.", "You give the letter to the road. It seems the right one to ask.", "You let go of the letter at the top of the path. It walks the first bit."];
+  IG.KEPT = ["You leave the pen where it is. The door's on the latch.", "No letter. You leave the page as white as you found it.", "You don't write. You push the door to, not quite shut.", "You get as far as the drawer with the paper in it, and find you're only looking for string.", "No letter tonight. The house gives a small creak, like someone loosening a belt.", "You let the pen lie. It rolls a little, and settles.", "You put the paper away. It's surprising how much table there is."];
+  IG.WAITING = ["The kettle ticks. The road is grey, then blue, then only a sound.", "It gets properly dark. You move the cup an inch to the left.", "A moth. A dog, a long way off. The hour goes round.", "It's mostly just sitting with your face towards the door.", "You straighten a thing that was straight. The fire says something to itself.", "One lamp after another goes on in the town, and one after another goes off.", "You try the chair from the other side. It's a different room from there.", "Somewhere a gate shuts. It isn't yours. It's a nice sound all the same.", "You think about nothing, and then about cheese, and then about nothing.", "The grass outside lies down, and gets up again."];
+
   /* spoken once each, when they first matter */
   IG.HINTS = {
     echo: "The house has begun to echo a little. It does that when letters go out night after night. A night with the pen left alone would settle it.",
@@ -127,12 +161,6 @@
     ancestor: "Someone old-fashioned stood at the gate with their hat in their hand. They couldn't make themselves heard over the house.",
     god: "Someone small knocked. You found the marks low down on the door. With the house ringing like that you hadn't heard."
   };
-  IG.LEAVING = {
-    river: "“I know where you are now,” {n} says at the gate. “You needn't write. Water finds its way.”",
-    wind: "“Got the hang of your door,” {n} calls from halfway up the road. “You needn't write. Leave it on the latch.”",
-    ancestor: "“No need for a letter next time,” says {n}, already hard to see. “I know the way. I should.”",
-    god: "“You needn't write,” says {n}, going. “I'll just know. It's one of the few things we can do.”"
-  };
   IG.MORNING = ["Morning. The chairs are still warm.", "Morning. There's one more cup to wash than usual.", "In the morning the room is a little bigger, or it only feels as if it is.", "Morning comes in without knocking, as it always has.", "In the morning you find you've slept."];
   IG.MORNINGEMPTY = ["Morning. The house is still here, and so are you.", "Morning. The step's dry and the light is good.", "In the morning everything's where you left it, which is a kind of company.", "Morning. A bird's going on about something.", "Morning, and a clean page, which you leave clean."];
 
@@ -152,7 +180,8 @@
     close: [
       "You didn't call a single one of them.",
       "The house is as full as it can hold, and it's quiet. It's the quiet you get underneath a lot of people being happy. Someone's found the bread. Someone's humming, and someone else has the tune.",
-      "The cup you're holding is warm. You can't think who gave it to you. You go and stand by the door, not to watch for anyone. It's just a nice place to stand."
+      "The cup you're holding is warm. You can't think who gave it to you. You go and stand by the door, not to watch for anyone. It's just a nice place to stand.",
+      "There's a cat in your chair. Nobody called that, either."
     ],
     end: "The page is still on the table. To, it says. In the morning you'll fold it up and put it under the short leg."
   };

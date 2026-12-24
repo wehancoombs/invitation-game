@@ -38,7 +38,7 @@ p { margin: 0 0 .8rem; text-wrap: pretty; }
 .title, .small { color: var(--dim); } .small { font-size: 1rem; } button + .small, .two + .small { margin-top: 1.1rem; }
 .hint { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .7rem 0; color: #f3dcae; }
 .signs { margin: 0; padding: 0; list-style: none; } .signs li { margin: 0 0 .55rem; } .signs em { color: #f3dcae; } .signs .known { color: var(--dim); }
-.log p { color: var(--dim); margin-bottom: .4rem; } .log p:last-child { color: var(--text); }
+.log p { color: var(--dim); margin-bottom: .4rem; } .log div:last-child p { color: var(--text); } .log p.noticed, .log div:last-child p.noticed { color: #f3dcae; font-style: italic; } .signs .heard { color: #f3dcae; }
 .chose { color: #f3dcae; padding-left: .9rem; border-left: 1px solid var(--lamp); }
 
 .go, .soft, .choice { min-height: 48px; padding: .6rem 1.25rem; border-radius: 10px; border: 1px solid transparent; margin: .7rem .6rem 0 0; text-align: left; }

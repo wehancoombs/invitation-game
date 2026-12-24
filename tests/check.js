@@ -7,9 +7,10 @@ assert.equal(new Set(G.map(g => g.id)).size, G.length);
 for (const g of G) {
   for (const k of [...g.loves, ...g.hates]) assert(tags.has(k), g.id + " taste " + k);
   for (const f of ["when", "ask", "more", "final", "title"]) assert(g[f], g.id + " " + f);
-  if (!g.special) for (const f of ["sign", "taste", "near", "uncalled"]) assert(g[f], g.id + " " + f);
+  if (!g.special) for (const f of ["sign", "sign2", "taste", "near", "leave", "uncalled"]) assert(g[f], g.id + " " + f);
   assert(g.choices.length === 2 && g.choices.some(c => c.ease) && g.again.length === 2 && g.gift.length === 3);
 }
+for (const g of G) assert(IG.HOUSE[g.gift[0]], g.gift[0]);
 for (const d of IG.DUETS) assert(IG.byId[d.a] && IG.byId[d.b]);
 assert.equal(new Set(IG.DUETS.map(d => d.a)).size, IG.DUETS.length, "duets are keyed by first guest");
 
