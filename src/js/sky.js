@@ -1,8 +1,8 @@
-/* The real hour, Moon and weather over Pretoria, wherever the player happens to be. */
+/* The real hour, Moon and weather over Pretoria East, wherever the player happens to be. */
 (function (root) {
   "use strict";
   var IG = root.IG = root.IG || {};
-  var LAT = -25.75, LON = 28.19, D = Math.PI / 180;
+  var LAT = -25.8, LON = 28.3, D = Math.PI / 180;
   function mod(a, n) { return ((a % n) + n) % n; }
 
   /* Sun-to-Moon angle in degrees: 0 new, 90 first quarter, 180 full, 270 last quarter.

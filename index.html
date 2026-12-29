@@ -127,7 +127,7 @@ h3 { font-size: 1.125rem; font-weight: 600; color: var(--lamp); margin: 1.3rem 0
 <div id="scene"></div>
 <main id="panel">
   <header id="bar">
-    <p id="sky" aria-label="The sky over Pretoria now"></p>
+    <p id="sky" aria-label="The sky over Pretoria East now"></p>
     <nav aria-label="Game">
       <button type="button" id="b-book">Guest book</button>
       <button type="button" id="b-sound" aria-pressed="false">Sound off</button>
@@ -947,11 +947,11 @@ h3 { font-size: 1.125rem; font-weight: 600; color: var(--lamp); margin: 1.3rem 0
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
-/* The real hour, Moon and weather over Pretoria, wherever the player happens to be. */
+/* The real hour, Moon and weather over Pretoria East, wherever the player happens to be. */
 (function (root) {
   "use strict";
   var IG = root.IG = root.IG || {};
-  var LAT = -25.75, LON = 28.19, D = Math.PI / 180;
+  var LAT = -25.8, LON = 28.3, D = Math.PI / 180;
   function mod(a, n) { return ((a % n) + n) % n; }
 
   /* Sun-to-Moon angle in degrees: 0 new, 90 first quarter, 180 full, 270 last quarter.
@@ -1741,7 +1741,7 @@ h3 { font-size: 1.125rem; font-weight: 600; color: var(--lamp); margin: 1.3rem 0
     show([h("h1", {}, "The Invitation Game"),
       P("You can't make a guest come. You can sweep, and light a lamp, and put something on the stove, and say that the door's open."),
       P("Then it's up to them."),
-      P("The hour, the Moon and the weather are the real ones over Pretoria. There's no score and no hurry, and your place is always kept.", "small"),
+      P("The hour, the Moon and the weather are the real ones over Pretoria East. There's no score and no hurry, and your place is always kept.", "small"),
       act(old ? B("Go back to your house", function () { s = old; render(); }) : B("Open the house", evening),
       old ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft") : null)]);
   }
