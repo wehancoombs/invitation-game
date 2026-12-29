@@ -76,7 +76,7 @@
     show([h("h1", {}, "The Invitation Game"),
       P("You can't make a guest come. You can sweep, and light a lamp, and put something on the stove, and say that the door's open."),
       P("Then it's up to them."),
-      P("The hour, the Moon and the weather are the real ones over Pretoria East. There's no score and no hurry, and your place is always kept.", "small"),
+      P("The hour, the Moon and the weather are the real ones over Pretoria. There's no score and no hurry, and your place is always kept.", "small"),
       act(old ? B("Go back to your house", function () { s = old; render(); }) : B("Open the house", evening),
       old ? B("Begin with another house", function () { ask("Leave this house for a new one? The old one, and everything the guests left in it, will be gone.", "Begin again", fresh); }, "soft") : null)]);
   }

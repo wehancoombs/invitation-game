@@ -8,7 +8,7 @@ You can't make a guest come. Letters carry, and too many of them make the house 
 
 ## How it works
 - The guests are rivers, winds, ancestors and small gods. All of them were invented for this game.
-- The real hour, Moon phase and weather over Pretoria East decide who is about tonight, wherever you're playing from.
+- The real hour, Moon phase and weather over Pretoria decide who is about tonight, wherever you're playing from.
 - Your place is saved in your own browser after every step. Nothing about you is collected.
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Like any website, Open-Meteo sees the internet address of whoever asks. If it can't be reached, the game carries on without weather.
 
